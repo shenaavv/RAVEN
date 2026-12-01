@@ -1,0 +1,21 @@
+# Gradle
+.gradle/
+build/
+**/build/
+
+# Android Studio
+.idea/
+*.iml
+
+# Local configuration
+local.properties
+secrets.properties
+
+# API keys and credentials
+.env
+*.jks
+*.keystore
+
+# OS files
+.DS_Store
+Thumbs.db

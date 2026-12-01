@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">RAVEN</string>
+    <string name="hint_chat">Ceritakan kondisimu: sakit, lapar, motor mogok…</string>
+    <string name="welcome">Halo, aku RAVEN. Ceritakan kondisimu atau kirim foto, aku carikan tempat terdekat.</string>
+    <string name="navigate">Navigasi</string>
+</resources>

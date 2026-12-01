@@ -1,0 +1,12 @@
+<resources>
+    <color name="primary">#1B8DF8</color>
+    <color name="accent">#FFC93C</color>
+    <color name="dark">#14202E</color>
+    <color name="white">#FFFFFF</color>
+    <color name="grey">#6B7A8C</color>
+    <color name="chip">#E8F3FF</color>
+    <color name="line">#E3E9F0</color>
+    <color name="soft">#F1F5F9</color>
+    <color name="green">#1E9E5A</color>
+    <color name="red">#D93025</color>
+</resources>
