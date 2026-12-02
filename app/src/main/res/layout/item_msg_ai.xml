@@ -5,4 +5,14 @@
     <TextView android:id="@+id/tvText" android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:background="@drawable/bg_bubble_ai" android:maxWidth="290dp" android:padding="12dp"
         android:textColor="@color/dark" android:textSize="14sp" />
+    <TextView android:id="@+id/tvOffline" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginStart="6dp" android:layout_marginTop="4dp" android:background="@drawable/bg_badge"
+        android:backgroundTint="@color/soft" android:paddingStart="8dp" android:paddingEnd="8dp"
+        android:paddingTop="2dp" android:paddingBottom="2dp" android:text="@string/offline_badge"
+        android:textColor="@color/grey" android:textSize="11sp" android:visibility="gone" />
+    <TextView android:id="@+id/btnRetry" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginStart="4dp" android:layout_marginTop="6dp" android:background="@drawable/bg_chip"
+        android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="8dp" android:paddingBottom="8dp"
+        android:text="@string/retry" android:textColor="@color/primary" android:textSize="13sp"
+        android:textStyle="bold" android:visibility="gone" />
 </LinearLayout>

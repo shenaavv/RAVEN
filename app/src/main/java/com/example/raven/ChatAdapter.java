@@ -30,7 +30,7 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.VH> {
     public ChatAdapter(List<ChatItem> items, Listener listener) { this.items = items; this.listener = listener; }
 
     static class VH extends RecyclerView.ViewHolder {
-        TextView text, name, meta, open, addr;
+        TextView text, name, meta, open, addr, offline, retry;
         ImageView img;
         // Kartu aksi
         View strip;
@@ -41,6 +41,7 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.VH> {
             text = v.findViewById(R.id.tvText); img = v.findViewById(R.id.imgPhoto);
             name = v.findViewById(R.id.tvName); meta = v.findViewById(R.id.tvMeta);
             open = v.findViewById(R.id.tvOpen); addr = v.findViewById(R.id.tvAddr);
+            offline = v.findViewById(R.id.tvOffline); retry = v.findViewById(R.id.btnRetry);
             strip = v.findViewById(R.id.vStrip); icon = v.findViewById(R.id.tvIcon);
             category = v.findViewById(R.id.tvCategory); severity = v.findViewById(R.id.tvSeverity);
             summary = v.findViewById(R.id.tvSummary); steps = v.findViewById(R.id.stepsBox);
@@ -62,22 +63,27 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.VH> {
     @Override
     public void onBindViewHolder(@NonNull VH h, int i) {
         ChatItem it = items.get(i);
-        if (it.type == ChatItem.CARD) { bindCard(h, it.card); return; }
+        if (it.type == ChatItem.CARD) {
+            bindCard(h, it.card);
+            h.offline.setVisibility(it.offline ? View.VISIBLE : View.GONE);
+            return;
+        }
         if (it.type == ChatItem.PLACE) {
             Place p = it.place;
             h.name.setText(p.name);
             h.meta.setText(p.meta());
             h.addr.setText(p.address);
-            if (p.openNow == -1) h.open.setVisibility(View.GONE);
-            else {
-                h.open.setVisibility(View.VISIBLE);
-                h.open.setText(p.openNow == 1 ? "Buka" : "Tutup");
-                h.open.setTextColor(ContextCompat.getColor(h.itemView.getContext(), p.openNow == 1 ? R.color.green : R.color.red));
-            }
+            h.addr.setVisibility(p.address == null || p.address.isEmpty() ? View.GONE : View.VISIBLE);
+            PlaceAdapter.bindOpenStatus(h.open, p);
             h.itemView.setOnClickListener(v -> listener.onPlace(p));
             return;
         }
         h.text.setText(it.text);
+        if (it.type == ChatItem.AI) {
+            h.offline.setVisibility(it.offline ? View.VISIBLE : View.GONE);
+            h.retry.setVisibility(it.retryQuery != null ? View.VISIBLE : View.GONE);
+            h.retry.setOnClickListener(it.retryQuery == null ? null : v -> listener.onSearch(it.retryQuery));
+        }
         if (it.type == ChatItem.USER) {
             h.text.setVisibility(it.text.isEmpty() ? View.GONE : View.VISIBLE);
             h.img.setVisibility(it.img != null ? View.VISIBLE : View.GONE);

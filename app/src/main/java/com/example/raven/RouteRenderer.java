@@ -1,6 +1,7 @@
 package com.example.raven;
 
 import android.content.Context;
+import com.example.raven.data.RouteRepository;
 import android.widget.Toast;
 import androidx.core.content.ContextCompat;
 import com.google.android.gms.maps.CameraUpdateFactory;
@@ -18,7 +19,7 @@ import java.util.Arrays;
 import java.util.Locale;
 
 /**
- * Menggambar hasil DirectionsClient di peta.
+ * Menggambar hasil RouteRepository di peta.
  * Rute jalan = garis biru solid. Garis lurus (semua sumber gagal) = putus-putus abu-abu + pesan jujur ke pengguna.
  */
 public class RouteRenderer {
@@ -33,7 +34,7 @@ public class RouteRenderer {
         if (startMarker != null) { startMarker.remove(); startMarker = null; }
     }
 
-    public void draw(GoogleMap map, DirectionsClient.RouteResult route, LatLng start, String name, int paddingPx) {
+    public void draw(GoogleMap map, RouteRepository.RouteResult route, LatLng start, String name, int paddingPx) {
         if (map == null || route == null || route.points.isEmpty()) return;
         clear();
 
@@ -64,7 +65,8 @@ public class RouteRenderer {
                 "⚠️ Rute jalan tidak tersedia, menampilkan arah lurus ke %s (%.1f km garis lurus)", title, km);
         } else {
             int mins = Math.max(1, (int) Math.round(route.durationSeconds / 60.0));
-            msg = String.format(Locale.getDefault(), "📍 Rute jalan raya ke %s\nJarak: %.1f km (Estimasi %d min)", title, km, mins);
+            msg = String.format(Locale.getDefault(), "%s Rute %s ke %s\nJarak: %.1f km (Estimasi %d menit)",
+                route.mode.emoji, route.mode.label.toLowerCase(Locale.ROOT), title, km, mins);
         }
         Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show();
     }

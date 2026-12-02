@@ -1,59 +1,34 @@
 package com.example.raven;
 
-import android.content.Context;
-import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
-import android.content.pm.Signature;
-import android.os.Build;
 import android.util.Log;
-import java.security.MessageDigest;
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * Sumber tunggal API key (dari BuildConfig / secrets.properties) + validasi yang jelas.
- * Key yang formatnya janggal tidak "diperbaiki" diam-diam: dilog supaya diperbaiki di file properties.
+ * Key yang formatnya janggal tidak "diperbaiki" diam-diam: dilog supaya diperbaiki di secrets.properties.
+ * Catatan: data tempat & rute memakai OSM (tanpa key). MAPS_API_KEY hanya untuk tampilan peta (dibaca manifest).
  */
 public final class ApiKeys {
     private static final String TAG = "RAVEN";
-    private static String pkg = "", certSha1 = "";
 
     private ApiKeys() {}
 
-    /** Dipanggil sekali dari RavenApp. Menyiapkan header untuk key yang dibatasi ke aplikasi Android. */
-    public static void init(Context ctx) {
-        pkg = ctx.getPackageName();
-        certSha1 = readCertSha1(ctx);
-        // Laporkan masalah konfigurasi sekali saat start.
-        maps(); places(); routes(); gemini();
+    /** Dipanggil sekali dari RavenApp: laporkan masalah konfigurasi saat start. */
+    public static void checkAtStartup() {
+        if (clean("MAPS_API_KEY", BuildConfig.MAPS_API_KEY, true) == null)
+            Log.e(TAG, "MAPS_API_KEY kosong/tidak valid: peta tidak akan tampil. Isi di secrets.properties.");
+        if (gemini() == null)
+            Log.w(TAG, "GEMINI_API_KEY kosong/tidak valid: chat memakai AI lokal (mode offline).");
     }
 
-    /** Key untuk Places API (New): PLACES_API_KEY jika diisi, selain itu MAPS_API_KEY. */
-    public static String places() { return firstValid("PLACES_API_KEY", BuildConfig.PLACES_API_KEY, true); }
-
-    /** Key untuk Routes API: DIRECTIONS_API_KEY jika diisi, selain itu MAPS_API_KEY. */
-    public static String routes() { return firstValid("DIRECTIONS_API_KEY", BuildConfig.DIRECTIONS_API_KEY, true); }
-
-    public static String maps() { return clean("MAPS_API_KEY", BuildConfig.MAPS_API_KEY, true); }
-
-    public static String gemini() { return clean("GEMINI_API_KEY", BuildConfig.GEMINI_API_KEY, false); }
-
-    /** Header X-Android-Package / X-Android-Cert: wajib bila key dibatasi ke aplikasi Android, tidak berpengaruh jika tidak. */
-    public static Map<String, String> androidHeaders(String key) {
-        Map<String, String> h = new HashMap<>();
-        h.put("X-Goog-Api-Key", key);
-        if (!pkg.isEmpty()) h.put("X-Android-Package", pkg);
-        if (!certSha1.isEmpty()) h.put("X-Android-Cert", certSha1);
-        return h;
-    }
-
-    private static String firstValid(String name, String value, boolean googleMapsKey) {
-        String k = clean(name, value, googleMapsKey);
-        return k != null ? k : maps();
+    public static String gemini() {
+        String k = clean("GEMINI_API_KEY", BuildConfig.GEMINI_API_KEY, false);
+        if (k != null && !k.startsWith("AIza"))
+            Log.w(TAG, "GEMINI_API_KEY tidak diawali 'AIza'. Tetap dicoba; jika Gemini menolak, buat key baru di Google AI Studio.");
+        return k;
     }
 
     /** null jika kosong/placeholder/tidak valid. */
-    private static String clean(String name, String raw, boolean googleMapsKey) {
+    private static String clean(String name, String raw, boolean expectAiza) {
         if (raw == null) return null;
         String k = raw.trim();
         if (k.length() >= 2 && (k.startsWith("\"") && k.endsWith("\"") || k.startsWith("'") && k.endsWith("'")))
@@ -63,35 +38,11 @@ public final class ApiKeys {
             Log.e(TAG, name + " berisi spasi/baris baru. Perbaiki di secrets.properties.");
             return null;
         }
-        if (googleMapsKey && !k.startsWith("AIza")) {
-            Log.e(TAG, name + " tidak diawali 'AIza' (diawali '" + k.substring(0, Math.min(5, k.length()))
-                + "'). Kemungkinan salah salin; perbaiki di secrets.properties.");
+        if (expectAiza && !k.startsWith("AIza")) {
+            Log.e(TAG, name + " tidak diawali 'AIza' (diawali '" + k.substring(0, Math.min(4, k.length()))
+                + "'). Kemungkinan bukan API key yang benar; buat ulang di Google AI Studio / Cloud Console.");
             return null;
         }
         return k;
-    }
-
-    @SuppressWarnings("deprecation")
-    private static String readCertSha1(Context ctx) {
-        try {
-            PackageManager pm = ctx.getPackageManager();
-            Signature[] sigs;
-            if (Build.VERSION.SDK_INT >= 28) {
-                PackageInfo pi = pm.getPackageInfo(ctx.getPackageName(), PackageManager.GET_SIGNING_CERTIFICATES);
-                sigs = pi.signingInfo == null ? null
-                    : pi.signingInfo.hasMultipleSigners() ? pi.signingInfo.getApkContentsSigners()
-                    : pi.signingInfo.getSigningCertificateHistory();
-            } else {
-                sigs = pm.getPackageInfo(ctx.getPackageName(), PackageManager.GET_SIGNATURES).signatures;
-            }
-            if (sigs == null || sigs.length == 0) return "";
-            byte[] d = MessageDigest.getInstance("SHA-1").digest(sigs[0].toByteArray());
-            StringBuilder sb = new StringBuilder();
-            for (byte b : d) sb.append(String.format("%02X", b));
-            return sb.toString();
-        } catch (Exception e) {
-            Log.w(TAG, "Gagal membaca SHA-1 sertifikat aplikasi: " + e.getMessage());
-            return "";
-        }
     }
 }

@@ -34,6 +34,12 @@
     <string name="emg_contact_phone">Nomor HP, contoh 0812…</string>
     <string name="emg_save">Simpan</string>
 
+    <!-- Jaringan / OSM -->
+    <string name="offline_badge">⚡ mode offline</string>
+    <string name="retry">↻ Coba lagi</string>
+    <string name="route_car">🚗 Kendaraan</string>
+    <string name="route_foot">🚶 Jalan kaki</string>
+
     <!-- AR Navigator -->
     <string name="ar_mode">Mode AR</string>
     <string name="ar_short">AR</string>

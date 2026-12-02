@@ -9,7 +9,6 @@ import android.location.Location;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
@@ -17,7 +16,11 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ProgressBar;
+import android.widget.PopupMenu;
 import android.widget.Toast;
+import com.example.raven.data.PlaceRepository;
+import com.example.raven.data.RouteRepository;
+import com.google.android.material.snackbar.Snackbar;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -112,7 +115,7 @@ public class MapsActivity extends AppCompatActivity implements OnMapReadyCallbac
 
         adapter = new PlaceAdapter(places, new PlaceAdapter.Listener() {
             @Override public void onSelect(int pos) { select(pos, true); }
-            @Override public void onRoute(Place p) { showRouteInApp(p.lat, p.lng, p.name); }
+            @Override public void onRoute(Place p, View anchor) { chooseRouteMode(p, anchor); }
             @Override public void onAr(Place p) { openAr(p); }
         });
         rvResults.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
@@ -177,7 +180,7 @@ public class MapsActivity extends AppCompatActivity implements OnMapReadyCallbac
             if (t instanceof Integer) select((Integer) t, true);
             return true;
         });
-        map.setOnInfoWindowClickListener(m -> showRouteInApp(m.getPosition().latitude, m.getPosition().longitude, m.getTitle()));
+        map.setOnInfoWindowClickListener(m -> showRouteInApp(m.getPosition().latitude, m.getPosition().longitude, m.getTitle(), RouteRepository.Mode.KENDARAAN));
         enableMyLocation();
         startLocation();
     }
@@ -222,16 +225,17 @@ public class MapsActivity extends AppCompatActivity implements OnMapReadyCallbac
         io.execute(() -> {
             List<Place> found = new ArrayList<>();
             String err = null;
-            try { found = PlacesClient.search(query, l.getLatitude(), l.getLongitude()); }
-            catch (Exception e) {
-                Log.e("RAVEN", "places", e);
-                err = "Gagal ambil data. Cek API key dan Places API (New).";
-            }
+            try { found = PlaceRepository.search(query, l.getLatitude(), l.getLongitude()); }
+            catch (PlaceRepository.PlaceException e) { err = e.getMessage(); }
             final List<Place> f = found;
             final String er = err;
             main.post(() -> {
                 progress.setVisibility(View.GONE);
-                if (er != null && f.isEmpty()) { Toast.makeText(this, er, Toast.LENGTH_LONG).show(); return; }
+                if (er != null) {
+                    Snackbar.make(findViewById(android.R.id.content), er, Snackbar.LENGTH_INDEFINITE)
+                        .setAction(R.string.retry, v -> search(query)).show();
+                    return;
+                }
                 if (f.isEmpty()) { Toast.makeText(this, "Nggak ketemu di sekitar sini", Toast.LENGTH_SHORT).show(); return; }
                 showResults(f);
                 select(0, false);
@@ -295,7 +299,19 @@ public class MapsActivity extends AppCompatActivity implements OnMapReadyCallbac
     }
 
     /** Menampilkan rute jalan raya (mengikuti jalur jalan) langsung di dalam peta aplikasi RAVEN. */
-    private void showRouteInApp(double destLat, double destLng, String name) {
+    private void chooseRouteMode(Place p, View anchor) {
+        PopupMenu menu = new PopupMenu(this, anchor);
+        menu.getMenu().add(0, 0, 0, R.string.route_car);
+        menu.getMenu().add(0, 1, 1, R.string.route_foot);
+        menu.setOnMenuItemClickListener(item -> {
+            showRouteInApp(p.lat, p.lng, p.name,
+                item.getItemId() == 1 ? RouteRepository.Mode.JALAN : RouteRepository.Mode.KENDARAAN);
+            return true;
+        });
+        menu.show();
+    }
+
+    private void showRouteInApp(double destLat, double destLng, String name, RouteRepository.Mode mode) {
         if (map == null) return;
         Location l = myLocation();
         if (l == null) {
@@ -309,7 +325,7 @@ public class MapsActivity extends AppCompatActivity implements OnMapReadyCallbac
         final double startLng = l.getLongitude();
 
         io.execute(() -> {
-            DirectionsClient.RouteResult route = DirectionsClient.getRoadRoute(startLat, startLng, destLat, destLng);
+            RouteRepository.RouteResult route = RouteRepository.route(startLat, startLng, destLat, destLng, mode);
             main.post(() -> {
                 progress.setVisibility(View.GONE);
                 routeRenderer.draw(map, route, new LatLng(startLat, startLng), name, dp(90));
@@ -332,7 +348,7 @@ public class MapsActivity extends AppCompatActivity implements OnMapReadyCallbac
     public void onPickPlace(Place p, List<Place> all) {
         showResults(new ArrayList<>(all));
         select(Math.max(0, all.indexOf(p)), true);
-        showRouteInApp(p.lat, p.lng, p.name);
+        showRouteInApp(p.lat, p.lng, p.name, RouteRepository.Mode.KENDARAAN);
     }
 
     @Override

@@ -5,11 +5,15 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLEncoder;
 import java.util.Map;
 import java.util.Scanner;
 
-/** Helper HTTP JSON sederhana (HttpURLConnection). Harus dipanggil di background thread. */
+/** Helper HTTP sederhana (HttpURLConnection). Harus dipanggil di background thread. */
 public class Http {
+    /** Wajib untuk layanan OSM: UA bawaan Android ("Dalvik/...") ditolak 403 oleh server demo OSRM. */
+    public static final String USER_AGENT = "RAVEN-Android/1.0 (student project)";
+    private static final int CONNECT_MS = 15000, READ_MS = 30000;
 
     /** Respons non-2xx: menyimpan kode HTTP dan body (dipotong) agar log informatif. */
     public static class HttpError extends Exception {
@@ -23,23 +27,38 @@ public class Http {
     }
 
     public static String post(String url, JSONObject body, Map<String, String> headers) throws Exception {
-        HttpURLConnection c = open(url, "POST", headers);
+        HttpURLConnection c = open(url, "POST", headers, READ_MS);
         c.setDoOutput(true);
         c.setRequestProperty("Content-Type", "application/json");
         try (OutputStream os = c.getOutputStream()) { os.write(body.toString().getBytes("UTF-8")); }
         return read(c);
     }
 
-    public static String get(String url, Map<String, String> headers) throws Exception {
-        return read(open(url, "GET", headers));
+    /** POST application/x-www-form-urlencoded (dipakai Overpass). */
+    public static String postForm(String url, Map<String, String> form, int readTimeoutMs) throws Exception {
+        StringBuilder sb = new StringBuilder();
+        for (Map.Entry<String, String> e : form.entrySet()) {
+            if (sb.length() > 0) sb.append('&');
+            sb.append(URLEncoder.encode(e.getKey(), "UTF-8")).append('=').append(URLEncoder.encode(e.getValue(), "UTF-8"));
+        }
+        HttpURLConnection c = open(url, "POST", null, readTimeoutMs);
+        c.setDoOutput(true);
+        c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
+        try (OutputStream os = c.getOutputStream()) { os.write(sb.toString().getBytes("UTF-8")); }
+        return read(c);
     }
 
-    private static HttpURLConnection open(String url, String method, Map<String, String> headers) throws Exception {
+    public static String get(String url, Map<String, String> headers) throws Exception {
+        return read(open(url, "GET", headers, READ_MS));
+    }
+
+    private static HttpURLConnection open(String url, String method, Map<String, String> headers, int readMs) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setRequestMethod(method);
-        c.setConnectTimeout(15000);
-        c.setReadTimeout(30000);
-        c.setRequestProperty("User-Agent", "RAVEN-Android");
+        c.setConnectTimeout(CONNECT_MS);
+        c.setReadTimeout(readMs);
+        c.setRequestProperty("User-Agent", USER_AGENT);
+        c.setRequestProperty("Accept-Language", "id,en");
         if (headers != null) for (Map.Entry<String, String> e : headers.entrySet()) c.setRequestProperty(e.getKey(), e.getValue());
         return c;
     }
@@ -60,8 +79,8 @@ public class Http {
         }
     }
 
-    /** Pesan error dari body JSON Google ({"error":{"message":...}}) bila ada, selain itu body dipotong. */
-    public static String googleError(Exception e) {
+    /** Ringkasan error untuk log: pesan Google ({"error":{"message":...}}) bila ada, selain itu kode + body dipotong. */
+    public static String describe(Exception e) {
         if (e instanceof HttpError) {
             HttpError h = (HttpError) e;
             try {

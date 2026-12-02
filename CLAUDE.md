@@ -29,8 +29,13 @@ AI berperan sebagai **concierge lokasi**, **bukan** pemberi diagnosis medis atau
 
 Bagian di atas adalah arsitektur **target**. Kondisi kode sekarang masih berbeda:
 
-- Belum MVVM. Logika masih banyak di Activity (`MapsActivity`, `ChatSheet`) dan kelas helper statis.
-- Data tempat dan rute masih memakai Google Places API (New) dan Routes API (`PlacesClient`, `DirectionsClient`), dengan OSRM sebagai fallback rute.
+- Belum MVVM. Logika masih banyak di Activity (`MapsActivity`, `ChatSheet`), dan repository masih berupa kelas statis di `data/`.
+- ✅ (P1) Data tempat dan rute sudah OSM:
+  - `data/PlaceRepository`: Overpass + mirror, cache 10 menit, dan Photon.
+  - `data/RouteRepository`: OSRM / routed-car / routed-foot.
+  - `data/OsmCategory`: pemetaan kategori ↔ tag.
+  - `data/OpeningHours`: parser jam buka.
+  - Tidak ada lagi panggilan REST Google.
 - AI masih menghasilkan "kartu aksi" berisi langkah pertolongan dan severity (`ActionCard`). Fitur ini akan diganti menjadi concierge lokasi.
 - Belum ada Room.
 

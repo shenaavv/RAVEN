@@ -6,6 +6,6 @@ public class RavenApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
-        ApiKeys.init(this);
+        ApiKeys.checkAtStartup();
     }
 }

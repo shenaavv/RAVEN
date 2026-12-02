@@ -13,6 +13,8 @@ public class AiClient {
         public final String reply, query;
         /** Kartu aksi; null jika balasan cukup berupa teks biasa. */
         public final ActionCard card;
+        /** true jika balasan berasal dari AI lokal (key kosong / Gemini gagal / tanpa internet). */
+        public boolean offline;
         Result(String reply, String query, ActionCard card) { this.reply = reply; this.query = query; this.card = card; }
 
         static Result from(ActionCard c) {
@@ -65,7 +67,7 @@ public class AiClient {
             }
             return Result.from(c);
         } catch (Exception e) {
-            Log.e("RAVEN", "Gemini gagal -> AI lokal. Alasan: " + Http.googleError(e));
+            Log.e("RAVEN", "Gemini gagal -> AI lokal. Alasan: " + Http.describe(e));
             return local(text);
         }
     }
@@ -86,7 +88,14 @@ public class AiClient {
         return false;
     }
 
+    /** Fallback lokal berbasis kata kunci; ditandai offline agar UI bisa menampilkan badge. */
     private static Result local(String t) {
+        Result r = localRules(t);
+        r.offline = true;
+        return r;
+    }
+
+    private static Result localRules(String t) {
         String s = t == null ? "" : t.toLowerCase();
         if (has(s, "darurat", "pingsan", "kecelakaan", "sesak", "pendarahan", "nyeri dada"))
             return Result.from(ActionCard.of(ActionCard.MEDIS, ActionCard.DARURAT,

@@ -6,7 +6,7 @@ import android.graphics.Color;
 import android.location.Location;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Log;
+import com.example.raven.data.PlaceRepository;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -126,11 +126,11 @@ public class ChatSheet extends BottomSheetDialog {
             main.post(() -> {
                 if (r.card != null) {
                     // Kartu aksi: pencarian lewat tombol, kecuali darurat -> langsung cari.
-                    items.set(thinking, ChatItem.card(r.card));
+                    items.set(thinking, ChatItem.card(r.card, r.offline));
                     refresh();
                     if (r.card.isEmergency() && r.card.query != null) searchPlaces(r.card.query);
                 } else {
-                    items.set(thinking, ChatItem.ai(r.reply));
+                    items.set(thinking, ChatItem.ai(r.reply, r.offline));
                     refresh();
                     if (r.query != null) searchPlaces(r.query);
                 }
@@ -150,17 +150,14 @@ public class ChatSheet extends BottomSheetDialog {
             String note = null;
             if (loc == null) note = "GPS belum siap, coba lagi sebentar.";
             else {
-                try { found = PlacesClient.search(query, loc.getLatitude(), loc.getLongitude()); }
-                catch (Exception e) {
-                    Log.e("RAVEN", "places", e);
-                    note = "Gagal ambil data tempat. Cek API key dan Places API (New).";
-                }
+                try { found = PlaceRepository.search(query, loc.getLatitude(), loc.getLongitude()); }
+                catch (PlaceRepository.PlaceException e) { note = e.getMessage(); }
             }
             final List<Place> f = found;
             final String n = note;
             main.post(() -> {
                 int max = Math.min(4, f.size());
-                if (n != null) items.set(pending, ChatItem.ai(n));
+                if (n != null) items.set(pending, ChatItem.error(n, query));
                 else if (max == 0) items.set(pending, ChatItem.ai("Belum ketemu " + query + " di sekitar sini."));
                 else items.set(pending, ChatItem.ai("Ini " + query + " terdekat:"));
                 lastPlaces.clear();

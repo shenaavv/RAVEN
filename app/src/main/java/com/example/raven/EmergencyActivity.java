@@ -12,7 +12,8 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
-import android.util.Log;
+import com.example.raven.data.OsmCategory;
+import com.example.raven.data.PlaceRepository;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowManager;
@@ -169,16 +170,23 @@ public class EmergencyActivity extends AppCompatActivity {
         tvHospitalStatus.setText("Mencari rumah sakit terdekat…");
         final double lat = loc.getLatitude(), lng = loc.getLongitude();
         io.execute(() -> {
-            List<Place> found;
-            try { found = PlacesClient.search("rumah sakit", lat, lng, false); } // tanpa data contoh saat darurat
-            catch (Exception e) { Log.e("RAVEN", "emergency hospitals", e); found = new ArrayList<>(); }
+            List<Place> found = new ArrayList<>();
+            String error = null;
+            try { found = PlaceRepository.searchNearby(OsmCategory.RUMAH_SAKIT, lat, lng); }
+            catch (PlaceRepository.PlaceException e) { error = e.getMessage(); }
             final List<Place> list = found;
+            final String err = error;
             main.post(() -> {
                 if (isFinishing()) return;
                 hospitalsBox.removeAllViews();
                 int max = Math.min(3, list.size());
                 tvHospitalStatus.setVisibility(max == 0 ? View.VISIBLE : View.GONE);
-                if (max == 0) tvHospitalStatus.setText("Gagal memuat rumah sakit. Gunakan tombol telepon 112/119.");
+                tvHospitalStatus.setOnClickListener(null);
+                if (max == 0) {
+                    String why = err != null ? err : "Tidak ada rumah sakit/klinik tercatat dalam 5 km.";
+                    tvHospitalStatus.setText(why + "\nGunakan tombol telepon 112/119. Ketuk di sini untuk coba lagi.");
+                    tvHospitalStatus.setOnClickListener(v -> { hospitalsLoaded = false; loadHospitals(); });
+                }
                 for (int i = 0; i < max; i++) hospitalsBox.addView(hospitalRow(list.get(i)));
             });
         });
