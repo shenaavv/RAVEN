@@ -5,149 +5,163 @@ import android.util.Log;
 import com.google.android.gms.maps.model.LatLng;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Scanner;
+import java.util.Map;
 
-/** Helper rute jalan raya (Road Navigation) memakai Google Directions / OSRM. */
+/**
+ * Rute jalan raya: Google Routes API -> OSRM -> garis lurus.
+ * Garis lurus TIDAK disembunyikan: RouteResult.straight = true beserta alasannya, agar UI bisa memberi tahu pengguna.
+ */
 public class DirectionsClient {
+    private static final String TAG = "RAVEN";
 
     public static class RouteResult {
         public final List<LatLng> points;
         public final double distanceMeters;
         public final double durationSeconds;
+        /** true jika semua sumber rute gagal dan ini hanya garis lurus. */
+        public final boolean straight;
+        /** Ringkasan alasan gagal (untuk log/debug), null jika sukses. */
+        public final String failReason;
+        /** "Google" / "OSRM" / null untuk garis lurus. */
+        public final String source;
 
-        public RouteResult(List<LatLng> points, double distanceMeters, double durationSeconds) {
+        RouteResult(List<LatLng> points, double distanceMeters, double durationSeconds,
+                    boolean straight, String failReason, String source) {
             this.points = points;
             this.distanceMeters = distanceMeters;
             this.durationSeconds = durationSeconds;
+            this.straight = straight;
+            this.failReason = failReason;
+            this.source = source;
         }
     }
 
     public static RouteResult getRoadRoute(double startLat, double startLng, double destLat, double destLng) {
-        // 1. Coba Google Directions API jika ada API Key yang valid
-        String apiKey = BuildConfig.MAPS_API_KEY;
-        if (apiKey != null) apiKey = apiKey.trim();
-        if (apiKey != null && apiKey.startsWith("MAIzaSy")) apiKey = apiKey.substring(1);
+        String googleFail, osrmFail;
 
-        if (apiKey != null && !apiKey.isEmpty() && !apiKey.equals("DEFAULT_API_KEY")) {
+        // 1. Google Routes API
+        String key = ApiKeys.routes();
+        if (key == null) {
+            googleFail = "tidak ada API key Maps/Directions yang valid";
+        } else {
             try {
-                String urlStr = "https://maps.googleapis.com/maps/api/directions/json?origin="
-                    + startLat + "," + startLng + "&destination=" + destLat + "," + destLng
-                    + "&key=" + apiKey;
-                String responseStr = getHttp(urlStr);
-                JSONObject json = new JSONObject(responseStr);
-                String status = json.optString("status");
-                if ("OK".equals(status)) {
-                    JSONArray routes = json.getJSONArray("routes");
-                    if (routes.length() > 0) {
-                        JSONObject route = routes.getJSONObject(0);
-                        JSONObject overviewPoly = route.getJSONObject("overview_polyline");
-                        String encodedPoints = overviewPoly.getString("points");
-                        List<LatLng> decoded = decodePolyline(encodedPoints);
-
-                        JSONArray legs = route.getJSONArray("legs");
-                        double dist = 0;
-                        double dur = 0;
-                        if (legs.length() > 0) {
-                            JSONObject leg = legs.getJSONObject(0);
-                            dist = leg.getJSONObject("distance").getDouble("value");
-                            dur = leg.getJSONObject("duration").getDouble("value");
-                        }
-                        if (!decoded.isEmpty()) {
-                            return new RouteResult(decoded, dist, dur);
-                        }
-                    }
-                }
+                RouteResult r = google(key, startLat, startLng, destLat, destLng);
+                if (r != null) return r;
+                googleFail = "Routes API tidak menemukan rute (respons kosong)";
             } catch (Exception e) {
-                Log.w("RAVEN", "Google Directions API error, fallback to OSRM: " + e.getMessage());
+                googleFail = Http.googleError(e);
             }
         }
+        Log.w(TAG, "Rute Google gagal -> coba OSRM. Alasan: " + googleFail);
 
-        // 2. Fallback ke OSRM (Open Source Routing Machine) - Mengikuti belokan jalan raya asli
+        // 2. OSRM
         try {
-            String osrmUrl = String.format(Locale.US,
-                "https://router.project-osrm.org/route/v1/driving/%.6f,%.6f;%.6f,%.6f?overview=full&geometries=geojson",
-                startLng, startLat, destLng, destLat);
-            String osrmRes = getHttp(osrmUrl);
-            JSONObject json = new JSONObject(osrmRes);
-            JSONArray routes = json.optJSONArray("routes");
-            if (routes != null && routes.length() > 0) {
-                JSONObject route = routes.getJSONObject(0);
-                double dist = route.optDouble("distance", 0);
-                double dur = route.optDouble("duration", 0);
-                JSONArray coords = route.getJSONObject("geometry").getJSONArray("coordinates");
-                List<LatLng> points = new ArrayList<>();
-                for (int i = 0; i < coords.length(); i++) {
-                    JSONArray pt = coords.getJSONArray(i);
-                    double lng = pt.getDouble(0);
-                    double lat = pt.getDouble(1);
-                    points.add(new LatLng(lat, lng));
-                }
-                if (!points.isEmpty()) {
-                    return new RouteResult(points, dist, dur);
-                }
-            }
+            RouteResult r = osrm(startLat, startLng, destLat, destLng);
+            if (r != null) return r;
+            osrmFail = "OSRM tidak menemukan rute";
+        } catch (Http.HttpError e) {
+            osrmFail = "HTTP " + e.code + ": " + Http.shorten(e.body);
         } catch (Exception e) {
-            Log.e("RAVEN", "OSRM Route error", e);
+            osrmFail = e.getClass().getSimpleName() + ": " + e.getMessage();
         }
+        Log.e(TAG, "Rute OSRM juga gagal -> garis lurus. Alasan: " + osrmFail);
 
-        // 3. Cadangan garis lurus jika jaringan bermasalah
+        // 3. Garis lurus (ditandai, bukan diam-diam)
         List<LatLng> straight = new ArrayList<>();
         straight.add(new LatLng(startLat, startLng));
         straight.add(new LatLng(destLat, destLng));
         float[] d = new float[1];
         Location.distanceBetween(startLat, startLng, destLat, destLng, d);
-        return new RouteResult(straight, d[0], (d[0] / 1000.0 / 30.0) * 3600.0);
+        return new RouteResult(straight, d[0], (d[0] / 1000.0 / 30.0) * 3600.0, true,
+            "Google: " + googleFail + " | OSRM: " + osrmFail, null);
     }
 
-    private static String getHttp(String urlStr) throws Exception {
-        URL url = new URL(urlStr);
-        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-        conn.setRequestMethod("GET");
-        conn.setConnectTimeout(10000);
-        conn.setReadTimeout(15000);
-        int code = conn.getResponseCode();
-        InputStream is = code >= 200 && code < 300 ? conn.getInputStream() : conn.getErrorStream();
-        Scanner scanner = new Scanner(is, "UTF-8").useDelimiter("\\A");
-        String res = scanner.hasNext() ? scanner.next() : "";
-        conn.disconnect();
-        if (code < 200 || code >= 300) throw new Exception("HTTP " + code + ": " + res);
-        return res;
+    private static RouteResult google(String key, double sLat, double sLng, double dLat, double dLng) throws Exception {
+        JSONObject body = new JSONObject()
+            .put("origin", waypoint(sLat, sLng))
+            .put("destination", waypoint(dLat, dLng))
+            .put("travelMode", "DRIVE")
+            .put("polylineEncoding", "ENCODED_POLYLINE")
+            .put("languageCode", "id");
+        Map<String, String> h = ApiKeys.androidHeaders(key);
+        h.put("X-Goog-FieldMask", "routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline");
+        JSONObject json = new JSONObject(Http.post("https://routes.googleapis.com/directions/v2:computeRoutes", body, h));
+
+        JSONArray routes = json.optJSONArray("routes");
+        if (routes == null || routes.length() == 0) return null;
+        JSONObject route = routes.getJSONObject(0);
+        JSONObject poly = route.optJSONObject("polyline");
+        String encoded = poly == null ? "" : poly.optString("encodedPolyline", "");
+        List<LatLng> points = decodePolyline(encoded);
+        if (points.isEmpty()) return null;
+        double dist = route.optDouble("distanceMeters", 0);
+        double dur = parseDuration(route.optString("duration", "0s"));
+        return new RouteResult(points, dist, dur, false, null, "Google");
     }
 
-    /** Helper decode Polyline string terenkripsi Google Maps format. */
+    private static RouteResult osrm(double sLat, double sLng, double dLat, double dLng) throws Exception {
+        String url = String.format(Locale.US,
+            "https://router.project-osrm.org/route/v1/driving/%.6f,%.6f;%.6f,%.6f?overview=full&geometries=geojson",
+            sLng, sLat, dLng, dLat);
+        JSONObject json = new JSONObject(Http.get(url, null));
+        if (!"Ok".equals(json.optString("code"))) {
+            throw new Exception("OSRM code=" + json.optString("code") + " " + json.optString("message"));
+        }
+        JSONArray routes = json.optJSONArray("routes");
+        if (routes == null || routes.length() == 0) return null;
+        JSONObject route = routes.getJSONObject(0);
+        JSONArray coords = route.getJSONObject("geometry").getJSONArray("coordinates");
+        List<LatLng> points = new ArrayList<>();
+        for (int i = 0; i < coords.length(); i++) {
+            JSONArray pt = coords.getJSONArray(i);
+            points.add(new LatLng(pt.getDouble(1), pt.getDouble(0)));
+        }
+        if (points.isEmpty()) return null;
+        return new RouteResult(points, route.optDouble("distance", 0), route.optDouble("duration", 0), false, null, "OSRM");
+    }
+
+    private static JSONObject waypoint(double lat, double lng) throws Exception {
+        return new JSONObject().put("location", new JSONObject()
+            .put("latLng", new JSONObject().put("latitude", lat).put("longitude", lng)));
+    }
+
+    /** Durasi Routes API berformat "1234s". */
+    private static double parseDuration(String s) {
+        try { return Double.parseDouble(s.replace("s", "").trim()); }
+        catch (Exception e) { return 0; }
+    }
+
+    /** Decode encoded polyline format Google. */
     private static List<LatLng> decodePolyline(String encoded) {
         List<LatLng> poly = new ArrayList<>();
         int index = 0, len = encoded.length();
         int lat = 0, lng = 0;
+        try {
+            while (index < len) {
+                int b, shift = 0, result = 0;
+                do {
+                    b = encoded.charAt(index++) - 63;
+                    result |= (b & 0x1f) << shift;
+                    shift += 5;
+                } while (b >= 0x20);
+                lat += ((result & 1) != 0 ? ~(result >> 1) : (result >> 1));
 
-        while (index < len) {
-            int b, shift = 0, result = 0;
-            do {
-                b = encoded.charAt(index++) - 63;
-                result |= (b & 0x1f) << shift;
-                shift += 5;
-            } while (b >= 0x20);
-            int dlat = ((result & 1) != 0 ? ~(result >> 1) : (result >> 1));
-            lat += dlat;
+                shift = 0;
+                result = 0;
+                do {
+                    b = encoded.charAt(index++) - 63;
+                    result |= (b & 0x1f) << shift;
+                    shift += 5;
+                } while (b >= 0x20);
+                lng += ((result & 1) != 0 ? ~(result >> 1) : (result >> 1));
 
-            shift = 0;
-            result = 0;
-            do {
-                b = encoded.charAt(index++) - 63;
-                result |= (b & 0x1f) << shift;
-                shift += 5;
-            } while (b >= 0x20);
-            int dlng = ((result & 1) != 0 ? ~(result >> 1) : (result >> 1));
-            lng += dlng;
-
-            LatLng p = new LatLng((((double) lat / 1E5)), (((double) lng / 1E5)));
-            poly.add(p);
+                poly.add(new LatLng(lat / 1E5, lng / 1E5));
+            }
+        } catch (StringIndexOutOfBoundsException e) {
+            Log.w(TAG, "Polyline terpotong/rusak, dipakai sebagian: " + poly.size() + " titik");
         }
         return poly;
     }

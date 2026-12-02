@@ -6,52 +6,64 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.*;
 
-/** Google Places API (New) - Text Search di sekitar koordinat. */
+/**
+ * Google Places API (New) - Text Search di sekitar koordinat.
+ * - Ada key + API gagal  -> lempar exception (pemanggil menampilkan error). TIDAK ada data palsu.
+ * - Tidak ada key sama sekali -> data contoh berlabel "(contoh offline)" hanya jika allowDemo = true.
+ */
 public class PlacesClient {
-    public static List<Place> search(String q, double lat, double lng) throws Exception {
-        String apiKey = BuildConfig.MAPS_API_KEY;
-        if (apiKey != null) apiKey = apiKey.trim();
-        // Sanitasi jika ada huruf 'M' atau karakter tak sengaja di awal kunci AIzaSy
-        if (apiKey != null && apiKey.startsWith("MAIzaSy")) {
-            apiKey = apiKey.substring(1);
-        }
+    private static final String DEMO_SUFFIX = " (contoh offline)";
 
-        if (apiKey != null && !apiKey.isEmpty() && !apiKey.equals("DEFAULT_API_KEY")) {
-            try {
-                JSONObject body = new JSONObject().put("textQuery", q).put("maxResultCount", 10).put("languageCode", "id")
-                    .put("locationBias", new JSONObject().put("circle", new JSONObject()
-                        .put("center", new JSONObject().put("latitude", lat).put("longitude", lng))
-                        .put("radius", 5000.0)));
-                Map<String, String> h = new HashMap<>();
-                h.put("X-Goog-Api-Key", apiKey);
-                h.put("X-Goog-FieldMask", "places.displayName,places.formattedAddress,places.location,places.rating,places.currentOpeningHours.openNow");
-                JSONObject res = new JSONObject(Http.post("https://places.googleapis.com/v1/places:searchText", body, h));
-                JSONArray arr = res.optJSONArray("places");
-                List<Place> out = new ArrayList<>();
-                if (arr != null && arr.length() > 0) {
-                    for (int i = 0; i < arr.length(); i++) {
-                        JSONObject o = arr.getJSONObject(i), l = o.getJSONObject("location");
-                        Place p = new Place();
-                        p.name = o.getJSONObject("displayName").getString("text");
-                        p.address = o.optString("formattedAddress");
-                        p.lat = l.getDouble("latitude");
-                        p.lng = l.getDouble("longitude");
-                        p.rating = o.optDouble("rating", -1);
-                        JSONObject coh = o.optJSONObject("currentOpeningHours");
-                        if (coh != null && coh.has("openNow")) p.openNow = coh.getBoolean("openNow") ? 1 : 0;
-                        float[] d = new float[1];
-                        Location.distanceBetween(lat, lng, p.lat, p.lng, d);
-                        p.distM = d[0];
-                        out.add(p);
-                    }
-                    Collections.sort(out, (a, b) -> Float.compare(a.distM, b.distM));
-                    return out;
-                }
-            } catch (Exception e) {
-                Log.w("RAVEN", "Google Places API call failed: " + e.getMessage() + ". Using fallback search.");
+    public static List<Place> search(String q, double lat, double lng) throws Exception {
+        return search(q, lat, lng, true);
+    }
+
+    /** @param allowDemo false untuk konteks darurat: tanpa key lebih baik error daripada tempat karangan. */
+    public static List<Place> search(String q, double lat, double lng, boolean allowDemo) throws Exception {
+        String apiKey = ApiKeys.places();
+        if (apiKey == null) {
+            if (allowDemo) {
+                Log.w("RAVEN", "Places: tidak ada API key valid -> data contoh offline.");
+                return getFallbackPlaces(q, lat, lng);
             }
+            throw new Exception("Tidak ada API key Places yang valid");
         }
-        return getFallbackPlaces(q, lat, lng);
+        try {
+            JSONObject body = new JSONObject().put("textQuery", q).put("maxResultCount", 10).put("languageCode", "id")
+                .put("locationBias", new JSONObject().put("circle", new JSONObject()
+                    .put("center", new JSONObject().put("latitude", lat).put("longitude", lng))
+                    .put("radius", 5000.0)));
+            Map<String, String> h = ApiKeys.androidHeaders(apiKey);
+            h.put("X-Goog-FieldMask", "places.displayName,places.formattedAddress,places.location,places.rating,places.currentOpeningHours.openNow");
+            JSONObject res = new JSONObject(Http.post("https://places.googleapis.com/v1/places:searchText", body, h));
+            JSONArray arr = res.optJSONArray("places");
+            List<Place> out = new ArrayList<>();
+            if (arr != null) {
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject o = arr.optJSONObject(i);
+                    JSONObject l = o == null ? null : o.optJSONObject("location");
+                    JSONObject dn = o == null ? null : o.optJSONObject("displayName");
+                    if (l == null || dn == null) continue;
+                    Place p = new Place();
+                    p.name = dn.optString("text", "Tanpa nama");
+                    p.address = o.optString("formattedAddress");
+                    p.lat = l.optDouble("latitude");
+                    p.lng = l.optDouble("longitude");
+                    p.rating = o.optDouble("rating", -1);
+                    JSONObject coh = o.optJSONObject("currentOpeningHours");
+                    if (coh != null && coh.has("openNow")) p.openNow = coh.optBoolean("openNow") ? 1 : 0;
+                    float[] d = new float[1];
+                    Location.distanceBetween(lat, lng, p.lat, p.lng, d);
+                    p.distM = d[0];
+                    out.add(p);
+                }
+                Collections.sort(out, (a, b) -> Float.compare(a.distM, b.distM));
+            }
+            return out;   // bisa kosong: memang tidak ada hasil
+        } catch (Exception e) {
+            Log.e("RAVEN", "Places API gagal: " + Http.googleError(e));
+            throw e;
+        }
     }
 
     private static List<Place> getFallbackPlaces(String query, double userLat, double userLng) {
@@ -99,7 +111,7 @@ public class PlacesClient {
 
     private static Place createPlace(String name, String address, double lat, double lng, double rating, int openNow, double uLat, double uLng) {
         Place p = new Place();
-        p.name = name;
+        p.name = name + DEMO_SUFFIX;
         p.address = address;
         p.lat = lat;
         p.lng = lng;

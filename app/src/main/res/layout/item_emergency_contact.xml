@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginTop="16dp" android:background="@drawable/bg_card" android:orientation="vertical" android:padding="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <TextView android:id="@+id/tvSlot" style="@style/TitleText"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textSize="14sp" />
+        <TextView android:id="@+id/btnPick" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:background="@drawable/bg_chip" android:paddingStart="12dp" android:paddingEnd="12dp"
+            android:paddingTop="6dp" android:paddingBottom="6dp" android:text="@string/emg_pick_contact"
+            android:textColor="@color/primary" android:textSize="13sp" />
+        <TextView android:id="@+id/btnClearSlot" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="6dp" android:padding="6dp" android:text="@string/emg_clear"
+            android:textColor="@color/grey" android:textSize="13sp" />
+    </LinearLayout>
+    <EditText android:id="@+id/etContactName" android:layout_width="match_parent" android:layout_height="44dp"
+        android:layout_marginTop="8dp" android:background="@drawable/bg_input" android:hint="@string/emg_contact_name"
+        android:importantForAutofill="no" android:inputType="textPersonName|textCapWords"
+        android:paddingStart="14dp" android:paddingEnd="14dp" android:textSize="14sp" />
+    <EditText android:id="@+id/etContactPhone" android:layout_width="match_parent" android:layout_height="44dp"
+        android:layout_marginTop="6dp" android:background="@drawable/bg_input" android:hint="@string/emg_contact_phone"
+        android:importantForAutofill="no" android:inputType="phone"
+        android:paddingStart="14dp" android:paddingEnd="14dp" android:textSize="14sp" />
+</LinearLayout>

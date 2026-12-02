@@ -56,7 +56,10 @@ public class ChatSheet extends BottomSheetDialog {
         ImageButton btnCam = v.findViewById(R.id.btnChatCamera);
 
         items.add(ChatItem.ai("Halo, aku RAVEN! Lagi butuh apa nih? Ceritain aja atau kirim foto, nanti aku kasih saran tempat yang paling deket."));
-        adapter = new ChatAdapter(items, p -> { host.onPickPlace(p, lastPlaces); dismiss(); });
+        adapter = new ChatAdapter(items, new ChatAdapter.Listener() {
+            @Override public void onPlace(Place p) { host.onPickPlace(p, lastPlaces); dismiss(); }
+            @Override public void onSearch(String query) { searchPlaces(query); }
+        });
         rv.setLayoutManager(new LinearLayoutManager(ctx));
         rv.setAdapter(adapter);
 
@@ -117,30 +120,51 @@ public class ChatSheet extends BottomSheetDialog {
         items.add(ChatItem.ai("Bentar ya, lagi mikir…"));
         final int thinking = items.size() - 1;
         refresh();
-        final Location loc = host.myLocation();
 
         io.execute(() -> {
             AiClient.Result r = AiClient.ask(text, img);
+            main.post(() -> {
+                if (r.card != null) {
+                    // Kartu aksi: pencarian lewat tombol, kecuali darurat -> langsung cari.
+                    items.set(thinking, ChatItem.card(r.card));
+                    refresh();
+                    if (r.card.isEmergency() && r.card.query != null) searchPlaces(r.card.query);
+                } else {
+                    items.set(thinking, ChatItem.ai(r.reply));
+                    refresh();
+                    if (r.query != null) searchPlaces(r.query);
+                }
+            });
+        });
+    }
+
+    /** Cari tempat terdekat lalu tampilkan sebagai kartu tempat di chat. Dipanggil di main thread. */
+    private void searchPlaces(String query) {
+        items.add(ChatItem.ai("Nyari " + query + " terdekat…"));
+        final int pending = items.size() - 1;
+        refresh();
+        final Location loc = host.myLocation();
+
+        io.execute(() -> {
             List<Place> found = new ArrayList<>();
             String note = null;
-            if (r.query != null) {
-                if (loc == null) note = "GPS belum siap, coba lagi sebentar.";
-                else {
-                    try { found = PlacesClient.search(r.query, loc.getLatitude(), loc.getLongitude()); }
-                    catch (Exception e) {
-                        Log.e("RAVEN", "places", e);
-                        note = "Gagal ambil data tempat. Cek API key dan Places API (New).";
-                    }
+            if (loc == null) note = "GPS belum siap, coba lagi sebentar.";
+            else {
+                try { found = PlacesClient.search(query, loc.getLatitude(), loc.getLongitude()); }
+                catch (Exception e) {
+                    Log.e("RAVEN", "places", e);
+                    note = "Gagal ambil data tempat. Cek API key dan Places API (New).";
                 }
             }
             final List<Place> f = found;
             final String n = note;
             main.post(() -> {
-                items.set(thinking, ChatItem.ai(r.reply));
-                if (n != null) items.add(ChatItem.ai(n));
+                int max = Math.min(4, f.size());
+                if (n != null) items.set(pending, ChatItem.ai(n));
+                else if (max == 0) items.set(pending, ChatItem.ai("Belum ketemu " + query + " di sekitar sini."));
+                else items.set(pending, ChatItem.ai("Ini " + query + " terdekat:"));
                 lastPlaces.clear();
                 lastPlaces.addAll(f);
-                int max = Math.min(4, f.size());
                 for (int i = 0; i < max; i++) items.add(ChatItem.place(f.get(i)));
                 if (max > 0) items.add(ChatItem.ai("Ketuk salah satu tempat buat lihat di peta ya."));
                 refresh();

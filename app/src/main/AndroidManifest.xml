@@ -4,8 +4,9 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.VIBRATE" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
-    <application android:label="@string/app_name" android:theme="@style/Theme.Raven">
+    <application android:name=".RavenApp" android:label="@string/app_name" android:theme="@style/Theme.Raven">
         <meta-data android:name="com.google.android.geo.API_KEY" android:value="${MAPS_API_KEY}" />
         <activity android:name=".MapsActivity" android:exported="true">
             <intent-filter>
@@ -13,6 +14,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".CompassActivity" android:exported="false" />
+        <activity android:name=".ArNavigatorActivity" android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity android:name=".EmergencyActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:launchMode="singleTop" />
+        <activity android:name=".EmergencySettingsActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 </manifest>

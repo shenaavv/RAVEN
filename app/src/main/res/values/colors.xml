@@ -9,4 +9,10 @@
     <color name="soft">#F1F5F9</color>
     <color name="green">#1E9E5A</color>
     <color name="red">#D93025</color>
+    <color name="orange">#F28C28</color>
+    <color name="cat_medis">#E5487A</color>
+    <color name="cat_kendaraan">#F28C28</color>
+    <color name="cat_makanan">#1E9E5A</color>
+    <color name="cat_landmark">#7B5CD6</color>
+    <color name="cat_umum">#1B8DF8</color>
 </resources>

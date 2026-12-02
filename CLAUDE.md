@@ -1,0 +1,55 @@
+# CLAUDE.md
+
+Panduan untuk Claude Code saat bekerja di repositori ini.
+
+## Produk
+
+**RAVEN, "teman jalanmu".** Dua mode dalam satu peta:
+
+- **BANTUAN:** pengguna bercerita atau mengirim foto → AI menentukan jenis tempat dan filter → rekomendasi tempat terdekat beserta alasannya → rute → AR → SOS.
+- **JEJAK:** tempat yang dikunjungi tercatat otomatis. Pengguna bisa memberi bintang, menambah foto momen, dan melengkapi koleksi tempat. Peta menampilkan bubble foto profil, bubble foto momen, dan stiker emoji kategori.
+
+AI berperan sebagai **concierge lokasi**, **bukan** pemberi diagnosis medis atau teknis.
+
+## Stack
+
+- **Bahasa & UI:** Java + XML Views. **Bukan** Kotlin/Compose. `minSdk 24`, `compileSdk 34`.
+- **Arsitektur:** MVVM.
+  - Activity/Fragment hanya mengurus UI.
+  - State disimpan di ViewModel (LiveData).
+  - Data diakses lewat Repository.
+  - Network dan database berjalan di background thread (`ExecutorService`).
+- **Peta:** Google Maps SDK for Android, **hanya untuk tampilan** (`MAPS_API_KEY`).
+- **Data tempat:** OpenStreetMap, yaitu Overpass API (kategori terdekat) dan Photon (cari nama).
+- **Rute:** OSRM (kendaraan), routed-foot / OpenRouteService (jalan kaki).
+- **AI:** Gemini REST (`GEMINI_API_KEY` dari Google AI Studio), tanpa SDK.
+- **Penyimpanan:** Room (lokal). Tidak ada backend.
+
+## Kondisi Kode Saat Ini (sebelum migrasi)
+
+Bagian di atas adalah arsitektur **target**. Kondisi kode sekarang masih berbeda:
+
+- Belum MVVM. Logika masih banyak di Activity (`MapsActivity`, `ChatSheet`) dan kelas helper statis.
+- Data tempat dan rute masih memakai Google Places API (New) dan Routes API (`PlacesClient`, `DirectionsClient`), dengan OSRM sebagai fallback rute.
+- AI masih menghasilkan "kartu aksi" berisi langkah pertolongan dan severity (`ActionCard`). Fitur ini akan diganti menjadi concierge lokasi.
+- Belum ada Room.
+
+Perbarui bagian ini setiap kali satu tahap migrasi selesai.
+
+## Aturan
+
+### API key & secrets
+- API key **hanya** berasal dari `secrets.properties` lewat `secrets-gradle-plugin` (`BuildConfig`). Jangan hardcode key, dan jangan commit `secrets.properties`.
+- `local.defaults.properties` ikut di-commit, jadi isinya hanya boleh placeholder `DEFAULT_API_KEY`. Setiap key baru wajib ditambahkan ke file ini, karena secrets-plugin hanya membuat field `BuildConfig` untuk key yang ada di sana. Nilai kosong membuat build gagal.
+- Ambil key lewat `ApiKeys` (validasi + log jelas), jangan baca `BuildConfig.*_API_KEY` langsung.
+
+### Jaringan & data
+- Setiap request ke layanan OSM **wajib** mengirim User-Agent `RAVEN-Android/1.0 (student project)` dan menghormati rate limit.
+- Setiap fitur yang bergantung pada jaringan wajib punya keadaan gagal yang **jujur** (pesan jelas), bukan data palsu yang terlihat asli.
+- **Jangan mengarang** koordinat atau data tempat nyata. Kalau butuh data tempat, ambil dari Overpass atau tandai TODO untuk diverifikasi manual.
+- Fallback lokal AI berbasis kata kunci harus tetap berfungsi tanpa API key dan tanpa koneksi.
+
+### Kode & proses
+- Semua logika baru masuk ke ViewModel/Repository, **bukan** ke Activity.
+- Tunjukkan rencana berisi daftar file yang akan diubah **sebelum** mengedit, lalu kerjakan bertahap.
+- Setelah selesai, jalankan `./gradlew assembleDebug` sampai sukses.

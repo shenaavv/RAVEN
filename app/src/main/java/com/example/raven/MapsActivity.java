@@ -5,10 +5,6 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.hardware.Sensor;
-import android.hardware.SensorEvent;
-import android.hardware.SensorEventListener;
-import android.hardware.SensorManager;
 import android.location.Location;
 import android.os.Bundle;
 import android.os.Handler;
@@ -25,7 +21,6 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -46,12 +41,9 @@ import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.LatLngBounds;
 import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
-import com.google.android.gms.maps.model.Polyline;
-import com.google.android.gms.maps.model.PolylineOptions;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -59,7 +51,7 @@ import java.util.concurrent.Executors;
  * Layar utama: peta ala Google Maps + pencarian tempat langsung (Places API).
  * Tombol kuning "Tanya RAVEN" membuka chatbot AI. Sensor: GPS, Kamera, Accelerometer, Magnetometer.
  */
-public class MapsActivity extends AppCompatActivity implements OnMapReadyCallback, SensorEventListener, ChatSheet.Host {
+public class MapsActivity extends AppCompatActivity implements OnMapReadyCallback, ChatSheet.Host {
 
     private GoogleMap map;
     private FusedLocationProviderClient fused;
@@ -75,11 +67,10 @@ public class MapsActivity extends AppCompatActivity implements OnMapReadyCallbac
     private PlaceAdapter adapter;
     private final List<Place> places = new ArrayList<>();
     private final List<Marker> markers = new ArrayList<>();
-    private Polyline activePolyline;
+    private RouteRenderer routeRenderer;
 
     private ChatSheet chat;
-    private SensorManager sm;
-    private boolean dialogShowing = false;
+    private EmergencyDetector detector;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
 
@@ -116,11 +107,13 @@ public class MapsActivity extends AppCompatActivity implements OnMapReadyCallbac
         ExtendedFloatingActionButton fabChat = findViewById(R.id.fabChat);
 
         fused = LocationServices.getFusedLocationProviderClient(this);
-        sm = (SensorManager) getSystemService(SENSOR_SERVICE);
+        routeRenderer = new RouteRenderer(this);
+        detector = new EmergencyDetector(this, () -> openEmergency(EmergencyActivity.REASON_FALL));
 
         adapter = new PlaceAdapter(places, new PlaceAdapter.Listener() {
             @Override public void onSelect(int pos) { select(pos, true); }
             @Override public void onRoute(Place p) { showRouteInApp(p.lat, p.lng, p.name); }
+            @Override public void onAr(Place p) { openAr(p); }
         });
         rvResults.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
         rvResults.setAdapter(adapter);
@@ -145,25 +138,26 @@ public class MapsActivity extends AppCompatActivity implements OnMapReadyCallbac
         }
 
         fabChat.setOnClickListener(v -> openChat());
+        View btnSos = findViewById(R.id.btnSos);
+        btnSos.setOnClickListener(v -> openEmergency(EmergencyActivity.REASON_SOS));
+        btnSos.setOnLongClickListener(v -> { openEmergency(EmergencyActivity.REASON_SIMULATION); return true; });
+        findViewById(R.id.btnContacts).setOnClickListener(v -> startActivity(new Intent(this, EmergencySettingsActivity.class)));
         findViewById(R.id.btnMyLoc).setOnClickListener(v -> {
             if (myLoc != null && map != null)
                 map.animateCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(myLoc.getLatitude(), myLoc.getLongitude()), 16f));
             else Toast.makeText(this, "Lokasi belum ketemu, cek GPS ya", Toast.LENGTH_SHORT).show();
         });
         findViewById(R.id.btnCompass).setOnClickListener(v -> {
-            Intent i = new Intent(this, CompassActivity.class);
-            if (myLoc != null) { i.putExtra("myLat", myLoc.getLatitude()); i.putExtra("myLng", myLoc.getLongitude()); }
             int idx = Math.max(0, selectedIndex);
-            if (!places.isEmpty() && idx < places.size()) {
-                i.putExtra("tLat", places.get(idx).lat); i.putExtra("tLng", places.get(idx).lng);
-                i.putExtra("tName", places.get(idx).name);
-            }
-            startActivity(i);
+            if (!places.isEmpty() && idx < places.size()) openAr(places.get(idx));
+            else startActivity(ArNavigatorActivity.intent(this));
         });
 
         permLauncher.launch(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
             Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.CAMERA});
     }
+
+    private void openAr(Place p) { startActivity(ArNavigatorActivity.intent(this, p.name, p.lat, p.lng)); }
 
     private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
     private boolean granted(String p) { return ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED; }
@@ -254,7 +248,7 @@ public class MapsActivity extends AppCompatActivity implements OnMapReadyCallbac
         shiftUi(true);
 
         if (map == null) return;
-        if (activePolyline != null) { activePolyline.remove(); activePolyline = null; }
+        routeRenderer.clear();
         map.clear();
         markers.clear();
         LatLngBounds.Builder b = new LatLngBounds.Builder();
@@ -289,7 +283,7 @@ public class MapsActivity extends AppCompatActivity implements OnMapReadyCallbac
         markers.clear();
         selectedIndex = -1;
         adapter.notifyDataSetChanged();
-        if (activePolyline != null) { activePolyline.remove(); activePolyline = null; }
+        routeRenderer.clear();
         if (map != null) map.clear();
         rvResults.setVisibility(View.GONE);
         shiftUi(false);
@@ -318,45 +312,7 @@ public class MapsActivity extends AppCompatActivity implements OnMapReadyCallbac
             DirectionsClient.RouteResult route = DirectionsClient.getRoadRoute(startLat, startLng, destLat, destLng);
             main.post(() -> {
                 progress.setVisibility(View.GONE);
-                if (map == null || route == null || route.points.isEmpty()) return;
-
-                if (activePolyline != null) {
-                    activePolyline.remove();
-                    activePolyline = null;
-                }
-
-                // Gambar rute jalan raya (Polyline) di peta RAVEN
-                activePolyline = map.addPolyline(new PolylineOptions()
-                    .addAll(route.points)
-                    .width(14f)
-                    .color(ContextCompat.getColor(this, R.color.primary))
-                    .geodesic(true));
-
-                // Tambahkan marker titik awal lokasi pengguna saat ini
-                LatLng start = new LatLng(startLat, startLng);
-                LatLng end = new LatLng(destLat, destLng);
-
-                map.addMarker(new MarkerOptions()
-                    .position(start)
-                    .title("📍 Lokasiku Saat Ini")
-                    .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE)));
-
-                // Posisikan kamera agar menampilkan rute penuh mengikuti kelok rute jalan
-                LatLngBounds.Builder b = new LatLngBounds.Builder();
-                for (LatLng pt : route.points) {
-                    b.include(pt);
-                }
-                try {
-                    map.animateCamera(CameraUpdateFactory.newLatLngBounds(b.build(), dp(90)));
-                } catch (Exception e) {
-                    map.animateCamera(CameraUpdateFactory.newLatLngZoom(end, 15f));
-                }
-
-                double km = route.distanceMeters / 1000.0;
-                int mins = Math.max(1, (int) Math.round(route.durationSeconds / 60.0));
-
-                String title = name != null ? name : "Tujuan";
-                Toast.makeText(this, String.format(Locale.getDefault(), "📍 Rute jalan raya ke %s\nJarak: %.1f km (Estimasi %d min)", title, km, mins), Toast.LENGTH_LONG).show();
+                routeRenderer.draw(map, route, new LatLng(startLat, startLng), name, dp(90));
             });
         });
     }
@@ -385,36 +341,20 @@ public class MapsActivity extends AppCompatActivity implements OnMapReadyCallbac
         else permLauncher.launch(new String[]{Manifest.permission.CAMERA});
     }
 
-    // ---------- Accelerometer: deteksi jatuh / guncangan keras ----------
-    @Override
-    public void onSensorChanged(SensorEvent e) {
-        double mag = Math.sqrt(e.values[0] * e.values[0] + e.values[1] * e.values[1] + e.values[2] * e.values[2]);
-        if (mag > 30 && !dialogShowing) {   // > ~3g
-            dialogShowing = true;
-            new AlertDialog.Builder(this)
-                .setTitle("Kamu baik-baik aja?")
-                .setMessage("Sensor mendeteksi hentakan keras. Mau aku cariin rumah sakit terdekat?")
-                .setPositiveButton("Iya, tolong", (d, w) -> {
-                    dialogShowing = false;
-                    openChat();
-                    chat.sendText("Saya terjatuh dan butuh bantuan darurat");
-                })
-                .setNegativeButton("Aman kok", (d, w) -> dialogShowing = false)
-                .setOnCancelListener(d -> dialogShowing = false)
-                .show();
-        }
+    // ---------- Mode darurat (logika ada di EmergencyDetector/EmergencyActivity) ----------
+    private void openEmergency(String reason) {
+        detector.markTriggered();
+        startActivity(EmergencyActivity.intent(this, reason, myLoc));
     }
-    @Override public void onAccuracyChanged(Sensor s, int a) {}
 
     @Override protected void onResume() {
         super.onResume();
-        Sensor acc = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
-        if (acc != null) sm.registerListener(this, acc, SensorManager.SENSOR_DELAY_UI);
+        detector.start();
         startLocation();
     }
     @Override protected void onPause() {
         super.onPause();
-        sm.unregisterListener(this);
+        detector.stop();
         fused.removeLocationUpdates(locCb);
     }
 }

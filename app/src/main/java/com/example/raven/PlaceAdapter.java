@@ -14,6 +14,7 @@ public class PlaceAdapter extends RecyclerView.Adapter<PlaceAdapter.VH> {
     public interface Listener {
         void onSelect(int position);
         void onRoute(Place p);
+        void onAr(Place p);
     }
 
     private final List<Place> data;
@@ -22,12 +23,12 @@ public class PlaceAdapter extends RecyclerView.Adapter<PlaceAdapter.VH> {
     public PlaceAdapter(List<Place> data, Listener listener) { this.data = data; this.listener = listener; }
 
     static class VH extends RecyclerView.ViewHolder {
-        TextView name, meta, open, addr, route;
+        TextView name, meta, open, addr, route, ar;
         VH(View v) {
             super(v);
             name = v.findViewById(R.id.tvName); meta = v.findViewById(R.id.tvMeta);
             open = v.findViewById(R.id.tvOpen); addr = v.findViewById(R.id.tvAddr);
-            route = v.findViewById(R.id.tvRoute);
+            route = v.findViewById(R.id.tvRoute); ar = v.findViewById(R.id.tvAr);
         }
     }
 
@@ -50,6 +51,7 @@ public class PlaceAdapter extends RecyclerView.Adapter<PlaceAdapter.VH> {
         }
         h.itemView.setOnClickListener(v -> listener.onSelect(h.getBindingAdapterPosition()));
         h.route.setOnClickListener(v -> listener.onRoute(p));
+        h.ar.setOnClickListener(v -> listener.onAr(p));
     }
 
     @Override public int getItemCount() { return data.size(); }

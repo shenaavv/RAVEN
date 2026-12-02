@@ -100,6 +100,17 @@
         android:id="@+id/fabColumn" android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_gravity="bottom|end" android:layout_margin="16dp"
         android:gravity="end" android:orientation="vertical">
+        <TextView
+            android:id="@+id/btnSos" android:layout_width="60dp" android:layout_height="60dp"
+            android:layout_marginBottom="10dp" android:background="@drawable/bg_sos"
+            android:contentDescription="SOS darurat (tekan lama untuk simulasi jatuh)" android:elevation="6dp"
+            android:gravity="center" android:text="SOS" android:textColor="@color/white"
+            android:textSize="17sp" android:textStyle="bold" />
+        <ImageButton
+            android:id="@+id/btnContacts" android:layout_width="48dp" android:layout_height="48dp"
+            android:layout_marginBottom="10dp" android:background="@drawable/bg_circle_white"
+            android:contentDescription="Kontak darurat" android:elevation="4dp"
+            android:src="@drawable/ic_contacts" android:tint="@color/red" />
         <ImageButton
             android:id="@+id/btnCompass" android:layout_width="48dp" android:layout_height="48dp"
             android:layout_marginBottom="10dp" android:background="@drawable/bg_circle_white"

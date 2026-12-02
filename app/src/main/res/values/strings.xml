@@ -3,4 +3,45 @@
     <string name="hint_chat">Ceritakan kondisimu: sakit, lapar, motor mogok…</string>
     <string name="welcome">Halo, aku RAVEN. Ceritakan kondisimu atau kirim foto, aku carikan tempat terdekat.</string>
     <string name="navigate">Navigasi</string>
+    <string name="medical_disclaimer">Ini bukan pengganti dokter. Jika kondisi memburuk, segera cari pertolongan medis.</string>
+    <string name="call_119">📞 Telepon 119</string>
+    <string name="search_nearby">Cari %1$s terdekat</string>
+
+    <!-- Mode darurat -->
+    <string name="emg_reason_fall">Sepertinya kamu terjatuh</string>
+    <string name="emg_reason_sos">SOS diaktifkan</string>
+    <string name="emg_reason_sim">Simulasi jatuh (demo)</string>
+    <string name="emg_countdown_hint">Kontak daruratmu akan dikabari jika tidak dibatalkan.</string>
+    <string name="emg_im_safe">SAYA AMAN</string>
+    <string name="emg_help_title">Mode Darurat Aktif</string>
+    <string name="emg_call_112">📞 Telepon 112</string>
+    <string name="emg_call_119">🚑 Telepon 119</string>
+    <string name="emg_contacts">Kabari kontak darurat</string>
+    <string name="emg_send_sms">✉️ Kirim SMS ke semua kontak</string>
+    <string name="emg_send_wa">WhatsApp %1$s</string>
+    <string name="emg_no_contacts">Belum ada kontak darurat.</string>
+    <string name="emg_setup_contacts">Atur kontak darurat</string>
+    <string name="emg_hospitals">Rumah sakit terdekat</string>
+    <string name="emg_done">Saya sudah aman, tutup</string>
+    <string name="emg_settings_title">Kontak Darurat</string>
+    <string name="emg_settings_hint">Saat jatuh terdeteksi atau SOS ditekan, RAVEN menyiapkan pesan berisi lokasimu untuk kontak ini.</string>
+    <string name="emg_your_name">Nama kamu</string>
+    <string name="emg_name_hint">Contoh: Budi</string>
+    <string name="emg_slot">Kontak %1$d</string>
+    <string name="emg_pick_contact">Pilih dari kontak</string>
+    <string name="emg_clear">Hapus</string>
+    <string name="emg_contact_name">Nama kontak</string>
+    <string name="emg_contact_phone">Nomor HP, contoh 0812…</string>
+    <string name="emg_save">Simpan</string>
+
+    <!-- AR Navigator -->
+    <string name="ar_mode">Mode AR</string>
+    <string name="ar_short">AR</string>
+    <string name="ar_cam_denied">Izin kamera ditolak. Panah arah tetap berfungsi seperti kompas, tapi tanpa tampilan kamera.</string>
+    <string name="ar_grant_cam">Izinkan kamera</string>
+    <string name="ar_calibrate">🧭 Kompas kurang akurat, gerakkan HP membentuk angka 8</string>
+    <string name="ar_arrived">Kamu sudah sampai! 🎉</string>
+    <string name="ar_no_target">Pilih tempat dulu di peta atau chat. Sementara panah menunjuk Utara.</string>
+    <string name="ar_no_compass">HP ini tidak punya sensor kompas (magnetometer), jadi panah arah tidak tersedia. Ikuti jarak di atas.</string>
+    <string name="ar_wait_gps">Menunggu GPS…</string>
 </resources>
