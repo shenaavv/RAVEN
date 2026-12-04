@@ -15,7 +15,8 @@ com.example.raven
 │   ├── LocationRepository lokasi terakhir (LiveData), dipakai peta & chat
 │   ├── EmergencyContactRepository  nama + kontak darurat (SharedPreferences)
 │   ├── Http, OsmCategory, OpeningHours, RepoCallback, ApiKeys
-│   └── model/            Place, ActionCard, EmergencyContact
+│   ├── RecommendationRepository  3 rekomendasi + alasan dari data; PlaceHistory (favorit/kunjungan)
+│   └── model/            Place, PlaceQuery, AiIntent, Recommendation, EmergencyContact
 ├── ui/
 │   ├── Event             event sekali pakai (Toast/Snackbar/kamera) agar tidak muncul ulang saat diputar
 │   ├── map/              MapsActivity (View) + MapsViewModel, PlaceAdapter, RouteRenderer

@@ -156,11 +156,20 @@ public class MapsViewModel extends ViewModel {
         return list != null && !list.isEmpty() && idx < list.size() ? list.get(idx) : null;
     }
 
-    /** Dari chat: tampilkan semua hasil di peta, pilih tempat yang diketuk, lalu buat rute kendaraan. */
-    public void pickFromChat(Place p, List<Place> all) {
+    /** Dari chat (tombol "Rute"): tampilkan semua hasil di peta, pilih tempat itu, lalu buat rute dengan mode yang diminta. */
+    public void pickFromChat(Place p, List<Place> all, RouteRepository.Mode mode) {
+        List<Place> list = new ArrayList<>(all);
+        if (!list.contains(p)) list.add(0, p);
+        showResults(list);
+        select(Math.max(0, list.indexOf(p)), true);
+        route(p.lat, p.lng, p.name, mode != null ? mode : RouteRepository.Mode.KENDARAAN);
+    }
+
+    /** Dari chat ("Lihat semua di peta"): tampilkan semua hasil, pilih yang pertama. */
+    public void showAllFromChat(List<Place> all) {
+        if (all == null || all.isEmpty()) return;
         showResults(new ArrayList<>(all));
-        select(Math.max(0, all.indexOf(p)), true);
-        route(p.lat, p.lng, p.name, RouteRepository.Mode.KENDARAAN);
+        select(0, false);
     }
 
     private void showResults(List<Place> list) {

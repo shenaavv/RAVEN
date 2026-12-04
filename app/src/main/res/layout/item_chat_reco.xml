@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kartu rekomendasi: judul + catatan filter + maks. 3 tempat + "Lihat semua di peta". -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginStart="4dp" android:layout_marginEnd="24dp" android:layout_marginTop="4dp" android:layout_marginBottom="4dp"
+    android:background="@drawable/bg_card" android:orientation="vertical" android:padding="12dp">
+
+    <TextView android:id="@+id/tvTitle" style="@style/TitleText"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" />
+
+    <TextView android:id="@+id/tvNote" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp" android:textColor="@color/grey" android:textSize="12sp" android:visibility="gone" />
+
+    <LinearLayout android:id="@+id/recoBox" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" />
+
+    <TextView android:id="@+id/btnShowAll" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="12dp" android:background="@drawable/bg_chip" android:gravity="center"
+        android:padding="10dp" android:text="@string/reco_show_all" android:textColor="@color/primary"
+        android:textSize="13sp" android:textStyle="bold" />
+</LinearLayout>

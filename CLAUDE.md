@@ -43,7 +43,11 @@ Bagian di atas adalah arsitektur **target**. Kondisi kode sekarang masih berbeda
   - `data/OsmCategory`: pemetaan kategori ↔ tag.
   - `data/OpeningHours`: parser jam buka.
   - Tidak ada lagi panggilan REST Google.
-- AI masih menghasilkan "kartu aksi" berisi langkah pertolongan dan severity (`ActionCard`). Fitur ini akan diganti menjadi concierge lokasi.
+- ✅ (P3) AI = concierge lokasi (tanpa diagnosis/langkah pertolongan):
+  - `AiRepository` mengembalikan `AiIntent` (intent, kategori/`name_query`, filter buka/jarak/mode, reply, emergency). Fallback lokal: kata spesifik dulu, baru kata umum.
+  - `RecommendationRepository` memilih 3 tempat + alasan dari data (paling dekat, buka sekarang, favorit, pernah dikunjungi). Riwayat lewat interface `PlaceHistory` (masih `NONE`, diisi Room di P5/P6).
+  - Chat menampilkan kartu rekomendasi (Rute per tempat + "Lihat semua di peta") dan baris darurat 119.
+  - Unit test: `app/src/test/.../ConciergeTest` (`./gradlew testDebugUnitTest`).
 - Belum ada Room.
 
 Perbarui bagian ini setiap kali satu tahap migrasi selesai.

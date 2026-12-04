@@ -26,6 +26,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.raven.R;
 import com.example.raven.data.model.Place;
+import com.example.raven.data.model.PlaceQuery;
+import com.example.raven.data.model.Recommendation;
 import com.example.raven.ui.map.MapsViewModel;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -90,11 +92,15 @@ public class ChatSheet extends BottomSheetDialogFragment {
         ImageButton btnCam = v.findViewById(R.id.btnChatCamera);
 
         adapter = new ChatAdapter(shown, new ChatAdapter.Listener() {
-            @Override public void onPlace(Place p) {
-                mapsVm.pickFromChat(p, vm.lastPlaces());
+            @Override public void onRoute(Place p, Recommendation.Result r) {
+                mapsVm.pickFromChat(p, r.all, r.query.routeMode());
                 dismiss();
             }
-            @Override public void onSearch(String query) { vm.searchPlaces(query); }
+            @Override public void onShowAll(Recommendation.Result r) {
+                mapsVm.showAllFromChat(r.all);
+                dismiss();
+            }
+            @Override public void onRetry(PlaceQuery q) { vm.recommend(q); }
         });
         rv.setLayoutManager(new LinearLayoutManager(requireContext()));
         rv.setAdapter(adapter);

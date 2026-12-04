@@ -3,9 +3,12 @@
     <string name="hint_chat">Ceritakan kondisimu: sakit, lapar, motor mogok…</string>
     <string name="welcome">Halo, aku RAVEN. Ceritakan kondisimu atau kirim foto, aku carikan tempat terdekat.</string>
     <string name="navigate">Navigasi</string>
-    <string name="medical_disclaimer">Ini bukan pengganti dokter. Jika kondisi memburuk, segera cari pertolongan medis.</string>
     <string name="call_119">📞 Telepon 119</string>
-    <string name="search_nearby">Cari %1$s terdekat</string>
+
+    <!-- Rekomendasi AI (concierge lokasi) -->
+    <string name="reco_route">Rute</string>
+    <string name="reco_show_all">🗺 Lihat semua di peta</string>
+    <string name="emergency_line">Kondisi darurat? Hubungi 119</string>
 
     <!-- Mode darurat -->
     <string name="emg_reason_fall">Sepertinya kamu terjatuh</string>

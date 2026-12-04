@@ -1,26 +1,25 @@
 package com.example.raven.ui.chat;
 
-import com.example.raven.data.model.ActionCard;
-import com.example.raven.R;
-import com.example.raven.data.model.Place;
 import android.graphics.Bitmap;
+import com.example.raven.data.model.PlaceQuery;
+import com.example.raven.data.model.Recommendation;
 
 public class ChatItem {
-    public static final int USER = 0, AI = 1, PLACE = 2, CARD = 3;
+    public static final int USER = 0, AI = 1, RECOMMEND = 2, EMERGENCY = 3;
     public int type;
     public String text = "";
     public Bitmap img;
-    public Place place;
-    public ActionCard card;
     /** Balasan dari AI lokal (bukan Gemini): tampilkan badge "mode offline". */
     public boolean offline;
     /** Jika diisi: bubble error dengan tombol "Coba lagi" yang mengulang pencarian ini. */
-    public String retryQuery;
+    public PlaceQuery retry;
+    /** Kartu rekomendasi (maks. 3 tempat + alasan). */
+    public Recommendation.Result reco;
 
     public static ChatItem user(String t, Bitmap b) { ChatItem c = new ChatItem(); c.type = USER; c.text = t; c.img = b; return c; }
     public static ChatItem ai(String t) { ChatItem c = new ChatItem(); c.type = AI; c.text = t; return c; }
     public static ChatItem ai(String t, boolean offline) { ChatItem c = ai(t); c.offline = offline; return c; }
-    public static ChatItem error(String t, String retryQuery) { ChatItem c = ai(t); c.retryQuery = retryQuery; return c; }
-    public static ChatItem place(Place p) { ChatItem c = new ChatItem(); c.type = PLACE; c.place = p; return c; }
-    public static ChatItem card(ActionCard a, boolean offline) { ChatItem c = new ChatItem(); c.type = CARD; c.card = a; c.offline = offline; return c; }
+    public static ChatItem error(String t, PlaceQuery retry) { ChatItem c = ai(t); c.retry = retry; return c; }
+    public static ChatItem recommend(Recommendation.Result r) { ChatItem c = new ChatItem(); c.type = RECOMMEND; c.reco = r; return c; }
+    public static ChatItem emergency() { ChatItem c = new ChatItem(); c.type = EMERGENCY; return c; }
 }
