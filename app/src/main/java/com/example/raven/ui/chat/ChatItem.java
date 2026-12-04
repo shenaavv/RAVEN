@@ -1,5 +1,8 @@
-package com.example.raven;
+package com.example.raven.ui.chat;
 
+import com.example.raven.data.model.ActionCard;
+import com.example.raven.R;
+import com.example.raven.data.model.Place;
 import android.graphics.Bitmap;
 
 public class ChatItem {

@@ -1,5 +1,9 @@
-package com.example.raven;
+package com.example.raven.ui.chat;
 
+import com.example.raven.ui.map.PlaceAdapter;
+import com.example.raven.data.model.ActionCard;
+import com.example.raven.R;
+import com.example.raven.data.model.Place;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;

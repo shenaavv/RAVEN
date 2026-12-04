@@ -1,6 +1,7 @@
-package com.example.raven;
+package com.example.raven.sensors;
 
 import android.content.Context;
+import com.example.raven.NavMath;
 import android.hardware.GeomagneticField;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;

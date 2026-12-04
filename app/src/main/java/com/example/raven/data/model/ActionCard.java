@@ -1,4 +1,4 @@
-package com.example.raven;
+package com.example.raven.data.model;
 
 import org.json.JSONArray;
 import org.json.JSONObject;

@@ -14,6 +14,7 @@ import android.os.VibrationEffect;
 import android.os.Vibrator;
 import com.example.raven.data.OsmCategory;
 import com.example.raven.data.PlaceRepository;
+import com.example.raven.data.model.Place;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowManager;
@@ -172,7 +173,7 @@ public class EmergencyActivity extends AppCompatActivity {
         io.execute(() -> {
             List<Place> found = new ArrayList<>();
             String error = null;
-            try { found = PlaceRepository.searchNearby(OsmCategory.RUMAH_SAKIT, lat, lng); }
+            try { found = PlaceRepository.get().searchNearby(OsmCategory.RUMAH_SAKIT, lat, lng); }
             catch (PlaceRepository.PlaceException e) { error = e.getMessage(); }
             final List<Place> list = found;
             final String err = error;

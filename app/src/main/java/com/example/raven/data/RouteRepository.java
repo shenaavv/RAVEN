@@ -3,7 +3,7 @@ package com.example.raven.data;
 import android.location.Location;
 import android.net.Uri;
 import android.util.Log;
-import com.example.raven.Http;
+import com.example.raven.data.Http;
 import com.google.android.gms.maps.model.LatLng;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -54,9 +54,21 @@ public final class RouteRepository {
         }
     }
 
+    private static final RouteRepository INSTANCE = new RouteRepository();
+
     private RouteRepository() {}
 
-    public static RouteResult route(double sLat, double sLng, double dLat, double dLng, Mode mode) {
+    public static RouteRepository get() { return INSTANCE; }
+
+    /** Versi async dari {@link #route}: jalan di AppExecutors.io(), hasil di main thread. Tidak pernah gagal (garis lurus ditandai). */
+    public void routeAsync(double sLat, double sLng, double dLat, double dLng, Mode mode, java.util.function.Consumer<RouteResult> cb) {
+        AppExecutors.io().execute(() -> {
+            RouteResult r = route(sLat, sLng, dLat, dLng, mode);
+            AppExecutors.main(() -> cb.accept(r));
+        });
+    }
+
+    public RouteResult route(double sLat, double sLng, double dLat, double dLng, Mode mode) {
         StringBuilder fails = new StringBuilder();
         for (String server : mode.servers) {
             String host = Uri.parse(server).getHost();

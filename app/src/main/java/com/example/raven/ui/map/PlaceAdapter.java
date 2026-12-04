@@ -1,5 +1,7 @@
-package com.example.raven;
+package com.example.raven.ui.map;
 
+import com.example.raven.R;
+import com.example.raven.data.model.Place;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -51,7 +53,7 @@ public class PlaceAdapter extends RecyclerView.Adapter<PlaceAdapter.VH> {
     }
 
     /** Buka (hijau) / Tutup (merah) / Jam buka tidak diketahui (abu-abu). Dipakai juga oleh ChatAdapter. */
-    static void bindOpenStatus(TextView tv, Place p) {
+    public static void bindOpenStatus(TextView tv, Place p) {
         tv.setVisibility(View.VISIBLE);
         tv.setText(p.openText());
         int color = p.openNow == 1 ? R.color.green : p.openNow == 0 ? R.color.red : R.color.grey;

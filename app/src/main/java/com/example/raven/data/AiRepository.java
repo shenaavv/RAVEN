@@ -1,14 +1,16 @@
-package com.example.raven;
+package com.example.raven.data;
 
 import android.graphics.Bitmap;
 import android.util.Base64;
 import android.util.Log;
+import com.example.raven.ApiKeys;
+import com.example.raven.data.model.ActionCard;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 
 /** AI Chatbot + Vision memakai Gemini. Jika key kosong/gagal -> AI lokal berbasis kata kunci. */
-public class AiClient {
+public final class AiRepository {
     public static class Result {
         public final String reply, query;
         /** Kartu aksi; null jika balasan cukup berupa teks biasa. */
@@ -37,7 +39,21 @@ public class AiClient {
         + "Landmark: perkiraan nama dan lokasi tempat, query nama tempatnya. "
         + "Untuk obrolan biasa pakai category umum dan steps kosong.";
 
-    public static Result ask(String text, Bitmap img) {
+    private static final AiRepository INSTANCE = new AiRepository();
+
+    private AiRepository() {}
+
+    public static AiRepository get() { return INSTANCE; }
+
+    /** Versi async dari {@link #ask}: jalan di AppExecutors.io(), hasil di main thread. Tidak pernah gagal (fallback lokal). */
+    public void askAsync(String text, Bitmap img, java.util.function.Consumer<Result> cb) {
+        AppExecutors.io().execute(() -> {
+            Result r = ask(text, img);
+            AppExecutors.main(() -> cb.accept(r));
+        });
+    }
+
+    public Result ask(String text, Bitmap img) {
         String key = ApiKeys.gemini();
         if (key == null) {
             Log.w("RAVEN", "Gemini: GEMINI_API_KEY kosong/tidak valid -> AI lokal.");

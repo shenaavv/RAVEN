@@ -1,2 +1,41 @@
 # RAVEN - Real-time AI Vision & Environment Navigator
 Android (Java + XML). Pencarian tempat langsung (Google Places) + peta + chatbot AI (Gemini, teks & foto) + navigasi.
+
+## Arsitektur
+
+MVVM (Java + XML, ViewModel + LiveData). Activity/Fragment hanya mengurus UI; state di ViewModel; data lewat Repository; network di background thread (`AppExecutors`).
+
+```
+com.example.raven
+├── data/                 Repository + akses jaringan
+│   ├── AppExecutors      thread I/O bersama + posting ke main thread
+│   ├── PlaceRepository   Overpass (kategori) + Photon (nama), cache 10 menit
+│   ├── RouteRepository   OSRM / routed-car / routed-foot
+│   ├── AiRepository      Gemini REST, fallback AI lokal (mode offline)
+│   ├── LocationRepository lokasi terakhir (LiveData), dipakai peta & chat
+│   ├── Http, OsmCategory, OpeningHours, RepoCallback
+│   └── model/            Place, ActionCard
+├── ui/
+│   ├── Event             event sekali pakai (Toast/Snackbar/kamera) agar tidak muncul ulang saat diputar
+│   ├── map/              MapsActivity (View) + MapsViewModel, PlaceAdapter, RouteRenderer
+│   └── chat/             ChatSheet (BottomSheetDialogFragment) + ChatViewModel, ChatAdapter, ChatItem
+├── sensors/              FallDetector (lifecycle observer), HeadingProvider
+└── Emergency*, ArNavigatorActivity, ApiKeys, NavMath   (belum dimigrasi)
+```
+
+Alur data:
+
+```
+MapsActivity ──aksi──▶ MapsViewModel ──▶ PlaceRepository / RouteRepository ──▶ AppExecutors.io ──▶ Http
+     ▲                      │  ▲
+     └──── LiveData ────────┘  │ pickFromChat(tempat, semua hasil)
+                               │
+ChatSheet ──aksi──▶ ChatViewModel ──▶ AiRepository / PlaceRepository
+     ▲                   │
+     └──── LiveData ─────┘
+GPS (Activity) ──▶ MapsViewModel.onLocation ──▶ LocationRepository ◀── dibaca ChatViewModel
+```
+
+- Kedua ViewModel di-scope ke `MapsActivity`, jadi hasil pencarian, rute, dan isi chat bertahan saat layar diputar.
+- ViewModel tidak menyimpan referensi Activity, View, atau `GoogleMap`. Activity menggambar ulang marker & rute dari state saat peta siap.
+- Pesan sekali pakai (Toast, Snackbar "Coba lagi", gerak kamera) dibungkus `Event` agar tidak terulang setelah rotasi.

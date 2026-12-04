@@ -1,17 +1,22 @@
-package com.example.raven;
+package com.example.raven.sensors;
 
 import android.content.Context;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import androidx.annotation.NonNull;
+import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.LifecycleOwner;
 
 /**
  * Deteksi jatuh berbasis accelerometer dengan mesin status untuk menekan false positive:
  * IDLE --(benturan > ~3g)--> SETTLE (abaikan pantulan) --> STILL (HP harus relatif diam) --> jatuh.
  * Guncangan biasa (HP dikocok, dilempar ke kasur lalu diambil lagi) tidak lolos tahap STILL.
+ * Lifecycle observer: sensor aktif otomatis saat layar pemilik di-resume, berhenti saat di-pause.
+ * Event jatuh dikirim lewat Listener; pemilik layar yang memutuskan tindakan (buka layar darurat).
  */
-public class EmergencyDetector implements SensorEventListener {
+public class FallDetector implements SensorEventListener, DefaultLifecycleObserver {
     public interface Listener { void onFall(); }
 
     private static final float G = SensorManager.GRAVITY_EARTH;
@@ -31,10 +36,13 @@ public class EmergencyDetector implements SensorEventListener {
     private double sum, sumSq;
     private int n;
 
-    public EmergencyDetector(Context ctx, Listener listener) {
-        this.sm = (SensorManager) ctx.getSystemService(Context.SENSOR_SERVICE);
+    public FallDetector(Context ctx, Listener listener) {
+        this.sm = (SensorManager) ctx.getApplicationContext().getSystemService(Context.SENSOR_SERVICE);
         this.listener = listener;
     }
+
+    @Override public void onResume(@NonNull LifecycleOwner owner) { start(); }
+    @Override public void onPause(@NonNull LifecycleOwner owner) { stop(); }
 
     public void start() {
         Sensor acc = sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);

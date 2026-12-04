@@ -29,7 +29,12 @@ AI berperan sebagai **concierge lokasi**, **bukan** pemberi diagnosis medis atau
 
 Bagian di atas adalah arsitektur **target**. Kondisi kode sekarang masih berbeda:
 
-- Belum MVVM. Logika masih banyak di Activity (`MapsActivity`, `ChatSheet`), dan repository masih berupa kelas statis di `data/`.
+- ✅ (P2) MVVM untuk peta, chat, dan sensor:
+  - `ui/map`: `MapsActivity` (View) + `MapsViewModel`. `ui/chat`: `ChatSheet` (`BottomSheetDialogFragment`) + `ChatViewModel`. Keduanya di-scope ke `MapsActivity` dan berkomunikasi lewat ViewModel.
+  - Repository berupa singleton (`get()`) dengan method async (callback di main thread) di atas `AppExecutors`. `LocationRepository` menyimpan lokasi terakhir.
+  - Event sekali pakai memakai `ui/Event`.
+  - `sensors/FallDetector` adalah lifecycle observer.
+  - Belum dimigrasi: `EmergencyActivity`, `EmergencySettingsActivity`, `ArNavigatorActivity` (masih di package root, logika di Activity).
 - ✅ (P1) Data tempat dan rute sudah OSM:
   - `data/PlaceRepository`: Overpass + mirror, cache 10 menit, dan Photon.
   - `data/RouteRepository`: OSRM / routed-car / routed-foot.

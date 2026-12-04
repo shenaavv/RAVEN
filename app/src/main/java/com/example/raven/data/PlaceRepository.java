@@ -4,8 +4,8 @@ import android.location.Location;
 import android.net.Uri;
 import android.os.SystemClock;
 import android.util.Log;
-import com.example.raven.Http;
-import com.example.raven.Place;
+import com.example.raven.data.Http;
+import com.example.raven.data.model.Place;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.ArrayList;
@@ -48,15 +48,31 @@ public final class PlaceRepository {
         public PlaceException(String userMessage) { super(userMessage); }
     }
 
+    private static final PlaceRepository INSTANCE = new PlaceRepository();
+
     private PlaceRepository() {}
 
+    public static PlaceRepository get() { return INSTANCE; }
+
+    /** Versi async dari {@link #search}: jalan di AppExecutors.io(), hasil di main thread. */
+    public void searchAsync(String text, double lat, double lng, RepoCallback<List<Place>> cb) {
+        AppExecutors.io().execute(() -> {
+            try {
+                List<Place> r = search(text, lat, lng);
+                AppExecutors.main(() -> cb.onSuccess(r));
+            } catch (PlaceException e) {
+                AppExecutors.main(() -> cb.onError(e.getMessage()));
+            }
+        });
+    }
+
     /** Teks bebas: kategori yang dikenali -> Overpass, selain itu -> Photon (nama tempat). */
-    public static List<Place> search(String text, double lat, double lng) throws PlaceException {
+    public List<Place> search(String text, double lat, double lng) throws PlaceException {
         OsmCategory c = OsmCategory.fromText(text);
         return c != null ? searchNearby(c, lat, lng) : searchByName(text, lat, lng);
     }
 
-    public static List<Place> searchNearby(OsmCategory category, double lat, double lng) throws PlaceException {
+    public List<Place> searchNearby(OsmCategory category, double lat, double lng) throws PlaceException {
         String key = category.key + "@" + Math.round(lat / GRID_DEG) + "," + Math.round(lng / GRID_DEG);
         List<Place> cached = fromCache(key);
         if (cached != null) return withDistance(cached, lat, lng);
@@ -75,7 +91,7 @@ public final class PlaceRepository {
         return sortedByDistance(withDistance(found, lat, lng));
     }
 
-    public static List<Place> searchByName(String text, double lat, double lng) throws PlaceException {
+    public List<Place> searchByName(String text, double lat, double lng) throws PlaceException {
         String q = text == null ? "" : text.trim();
         if (q.isEmpty()) return new ArrayList<>();
         String url = "https://photon.komoot.io/api/?q=" + Uri.encode(q)

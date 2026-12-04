@@ -1,4 +1,4 @@
-package com.example.raven;
+package com.example.raven.data;
 
 import org.json.JSONObject;
 import java.io.InputStream;
@@ -92,7 +92,7 @@ public class Http {
         return e.getClass().getSimpleName() + ": " + e.getMessage();
     }
 
-    static String shorten(String s) {
+    public static String shorten(String s) {
         if (s == null) return "";
         s = s.replaceAll("\\s+", " ").trim();
         return s.length() > 300 ? s.substring(0, 300) + "…" : s;

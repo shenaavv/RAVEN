@@ -1,6 +1,7 @@
 package com.example.raven;
 
 import android.Manifest;
+import com.example.raven.sensors.HeadingProvider;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
