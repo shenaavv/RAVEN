@@ -30,6 +30,9 @@ public final class RecommendationRepository {
     /** Dipasang saat tabel Favorite/Visit (Room) sudah ada. */
     public void setHistory(PlaceHistory h) { history = h == null ? PlaceHistory.NONE : h; }
 
+    /** Riwayat favorit/kunjungan aktif (dipakai juga oleh chip filter peta). */
+    public PlaceHistory history() { return history; }
+
     public void recommendAsync(PlaceQuery q, double lat, double lng, RepoCallback<Recommendation.Result> cb) {
         AppExecutors.io().execute(() -> {
             try {

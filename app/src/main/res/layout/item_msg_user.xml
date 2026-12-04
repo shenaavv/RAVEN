@@ -6,5 +6,5 @@
         android:layout_marginBottom="4dp" android:scaleType="centerCrop" android:visibility="gone" />
     <TextView android:id="@+id/tvText" android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:background="@drawable/bg_bubble_user" android:maxWidth="280dp" android:padding="12dp"
-        android:textColor="@color/white" android:textSize="14sp" />
+        android:textColor="@color/on_color" android:textSize="14sp" />
 </LinearLayout>

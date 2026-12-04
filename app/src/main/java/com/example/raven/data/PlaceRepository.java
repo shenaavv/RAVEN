@@ -27,9 +27,13 @@ public final class PlaceRepository {
     private static final String TAG = "RAVEN";
     private static final String[] OVERPASS = {
         "https://overpass-api.de/api/interpreter",
+        "https://overpass.private.coffee/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter",
         "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     };
-    private static final int[] OVERPASS_READ_MS = {25000, 45000};
+    private static final int[] OVERPASS_READ_MS = {25000, 25000, 25000, 35000};
+    /** Mirror yang terakhir berhasil dicoba lebih dulu, supaya tidak terus membebani server yang sedang penuh. */
+    private static volatile int preferredMirror = 0;
     private static final int[] RADII_M = {2000, 5000};
     private static final int MIN_RESULTS = 3, OUT_LIMIT = 100;
     private static final long CACHE_MS = 10 * 60 * 1000, MIN_GAP_MS = 1000;
@@ -84,8 +88,21 @@ public final class PlaceRepository {
         return c != null ? searchNearby(c, lat, lng) : searchByName(text, lat, lng);
     }
 
+    /**
+     * Jumlah tempat kategori ini di cache untuk area sekitar (tanpa request jaringan).
+     * -1 jika kategori ini belum pernah dicari di area ini dalam 10 menit terakhir.
+     */
+    public int cachedCount(OsmCategory category, double lat, double lng) {
+        List<Place> cached = fromCache(cacheKey(category, lat, lng));
+        return cached == null ? -1 : cached.size();
+    }
+
+    private static String cacheKey(OsmCategory category, double lat, double lng) {
+        return category.key + "@" + Math.round(lat / GRID_DEG) + "," + Math.round(lng / GRID_DEG);
+    }
+
     public List<Place> searchNearby(OsmCategory category, double lat, double lng) throws PlaceException {
-        String key = category.key + "@" + Math.round(lat / GRID_DEG) + "," + Math.round(lng / GRID_DEG);
+        String key = cacheKey(category, lat, lng);
         List<Place> cached = fromCache(key);
         if (cached != null) return withDistance(cached, lat, lng);
 
@@ -134,12 +151,15 @@ public final class PlaceRepository {
         Map<String, String> form = new HashMap<>();
         form.put("data", q.toString());
         Exception last = null;
-        for (int i = 0; i < OVERPASS.length; i++) {
+        int start = preferredMirror;
+        for (int k = 0; k < OVERPASS.length; k++) {
+            int i = (start + k) % OVERPASS.length;
             throttle();
             long t0 = SystemClock.elapsedRealtime();
             try {
                 String res = Http.postForm(OVERPASS[i], form, OVERPASS_READ_MS[i]);
                 List<Place> out = parseOverpass(res, c);
+                preferredMirror = i;
                 Log.i(TAG, String.format(Locale.US, "Overpass %s r=%dm -> %d tempat (%d ms) via %s",
                     c.key, radius, out.size(), SystemClock.elapsedRealtime() - t0, Uri.parse(OVERPASS[i]).getHost()));
                 return out;

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Satu baris "Hasil lain" di kartu tempat. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground" android:gravity="center_vertical"
+    android:minHeight="@dimen/touch_target" android:orientation="horizontal"
+    android:paddingTop="@dimen/space_1" android:paddingBottom="@dimen/space_1">
+    <TextView android:id="@+id/tvRowEmoji" android:layout_width="32dp" android:layout_height="wrap_content"
+        android:importantForAccessibility="no" android:textSize="18sp" />
+    <TextView android:id="@+id/tvRowName" android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:ellipsize="end" android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Raven.Body" />
+    <TextView android:id="@+id/tvRowDist" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_1" android:textAppearance="@style/TextAppearance.Raven.Caption" />
+    <TextView android:id="@+id/tvRowOpen" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_1" android:textAppearance="@style/TextAppearance.Raven.Caption" />
+</LinearLayout>

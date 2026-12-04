@@ -143,7 +143,7 @@ public class EmergencyActivity extends AppCompatActivity {
         contactsBox.addView(actionButton(getString(R.string.emg_send_sms), R.color.primary,
             v -> EmergencyActions.sms(this, contacts, vm.currentMessage())));
         for (EmergencyContact c : contacts) {
-            contactsBox.addView(actionButton(getString(R.string.emg_send_wa, c.label()), R.color.green,
+            contactsBox.addView(actionButton(getString(R.string.emg_send_wa, c.label()), R.color.success,
                 v -> EmergencyActions.whatsapp(this, c, vm.currentMessage())));
         }
     }
@@ -200,7 +200,7 @@ public class EmergencyActivity extends AppCompatActivity {
     private TextView label(String text) {
         TextView t = new TextView(this);
         t.setText(text);
-        t.setTextColor(ContextCompat.getColor(this, R.color.grey));
+        t.setTextColor(ContextCompat.getColor(this, R.color.on_surface_variant));
         t.setTextSize(13);
         return t;
     }
@@ -208,7 +208,7 @@ public class EmergencyActivity extends AppCompatActivity {
     private TextView actionButton(String text, int colorRes, View.OnClickListener click) {
         TextView t = new TextView(this);
         t.setText(text);
-        t.setTextColor(ContextCompat.getColor(this, R.color.white));
+        t.setTextColor(ContextCompat.getColor(this, R.color.on_color));
         t.setTextSize(15);
         t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
         t.setGravity(android.view.Gravity.CENTER);

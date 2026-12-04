@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Satu kategori di baris bawah: emoji + label + jumlah (jika sudah pernah dicari). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/catRoot" android:layout_width="wrap_content" android:layout_height="40dp"
+    android:layout_gravity="center_vertical" android:layout_marginStart="@dimen/space_half"
+    android:layout_marginEnd="@dimen/space_half" android:background="@drawable/bg_category"
+    android:gravity="center_vertical" android:minWidth="@dimen/touch_target" android:orientation="horizontal"
+    android:paddingStart="12dp" android:paddingEnd="12dp">
+    <TextView android:id="@+id/tvCatEmoji" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:importantForAccessibility="no" android:textSize="16sp" />
+    <TextView android:id="@+id/tvCatLabel" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginStart="6dp" android:textAppearance="@style/TextAppearance.Raven.Body"
+        android:textColor="@color/category_text" android:textStyle="bold" />
+    <TextView android:id="@+id/tvCatCount" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginStart="6dp" android:background="@drawable/bg_badge"
+        android:backgroundTint="@color/primary_container" android:paddingStart="6dp" android:paddingEnd="6dp"
+        android:textColor="@color/on_primary_container" android:textSize="11sp" android:textStyle="bold"
+        android:visibility="gone" />
+</LinearLayout>

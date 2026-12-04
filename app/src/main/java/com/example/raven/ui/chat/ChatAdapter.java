@@ -17,7 +17,7 @@ import com.example.raven.R;
 import com.example.raven.data.model.Place;
 import com.example.raven.data.model.PlaceQuery;
 import com.example.raven.data.model.Recommendation;
-import com.example.raven.ui.map.PlaceAdapter;
+import com.example.raven.ui.map.PlaceUi;
 import java.util.List;
 
 public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.VH> {
@@ -99,7 +99,7 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.VH> {
             Place p = rec.place;
             ((TextView) row.findViewById(R.id.tvName)).setText(p.name);
             ((TextView) row.findViewById(R.id.tvMeta)).setText(p.distText());
-            PlaceAdapter.bindOpenStatus(row.findViewById(R.id.tvOpen), p);
+            PlaceUi.bindOpenStatus(row.findViewById(R.id.tvOpen), p);
             TextView reasons = row.findViewById(R.id.tvReasons);
             reasons.setText(join(rec.reasons));
             reasons.setVisibility(rec.reasons.isEmpty() ? View.GONE : View.VISIBLE);

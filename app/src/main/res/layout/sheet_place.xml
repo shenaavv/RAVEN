@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kartu tempat: peek = ringkasan + tombol; diperluas = daftar hasil lain. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:background="@drawable/bg_sheet" android:elevation="@dimen/elevation_high"
+    android:orientation="vertical" android:paddingStart="@dimen/space_2" android:paddingEnd="@dimen/space_2"
+    android:paddingBottom="@dimen/space_2"
+    app:behavior_hideable="true" app:behavior_peekHeight="@dimen/place_sheet_peek"
+    app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
+
+    <View android:layout_width="40dp" android:layout_height="4dp" android:layout_gravity="center_horizontal"
+        android:layout_marginTop="@dimen/space_1" android:layout_marginBottom="@dimen/space_1"
+        android:background="@drawable/bg_handle" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <TextView android:id="@+id/tvPlaceName" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:ellipsize="end" android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Raven.Title" />
+        <TextView android:id="@+id/tvPlaceEmoji" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_1" android:importantForAccessibility="no" android:textSize="22sp" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/tvPlaceMeta" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_half" android:ellipsize="end" android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Raven.Caption" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_half" android:orientation="horizontal">
+        <TextView android:id="@+id/tvPlaceOpen" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Raven.Caption" />
+        <TextView android:id="@+id/tvPlaceAddr" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:ellipsize="end" android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Raven.Caption" />
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_2" android:orientation="horizontal">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRoute" style="@style/Widget.Raven.Button"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="2"
+            android:text="@string/reco_route" app:icon="@drawable/ic_directions" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAr" style="@style/Widget.Raven.Button.Tonal"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:layout_marginStart="@dimen/space_1" android:text="@string/ar_short"
+            app:icon="@drawable/ic_compass" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/tvOthers" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_3" android:textAppearance="@style/TextAppearance.Raven.Caption"
+        android:textStyle="bold" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvOthers" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_half" android:nestedScrollingEnabled="true" />
+
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_1" android:text="@string/osm_attribution"
+        android:textAppearance="@style/TextAppearance.Raven.Caption" android:textSize="10sp" />
+</LinearLayout>

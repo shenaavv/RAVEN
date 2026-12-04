@@ -5,6 +5,38 @@
     <string name="navigate">Navigasi</string>
     <string name="call_119">📞 Telepon 119</string>
 
+    <!-- Navigasi & layar Peta -->
+    <string name="tab_map">Peta</string>
+    <string name="tab_jejak">Jejak</string>
+    <string name="tab_saya">Saya</string>
+    <string name="ask_hint">Tanya RAVEN atau cari tempat…</string>
+    <string name="filter_all">Semua</string>
+    <string name="filter_fav">⭐ Favorit</string>
+    <string name="filter_visited">Dikunjungi</string>
+    <string name="filter_open">Buka sekarang</string>
+    <string name="sos">SOS</string>
+    <string name="cd_mic">Bicara ke RAVEN</string>
+    <string name="cd_camera">Kirim foto ke RAVEN</string>
+    <string name="cd_my_location">Lokasiku</string>
+    <string name="cd_sos">SOS darurat (tekan lama untuk simulasi jatuh)</string>
+    <string name="others_count">Hasil lain (%1$d)</string>
+    <string name="osm_attribution">Data tempat © kontributor OpenStreetMap</string>
+    <string name="speech_prompt">Bilang kamu butuh tempat apa…</string>
+    <string name="speech_unavailable">Pengenal suara tidak tersedia di HP ini. Ketik saja ya.</string>
+    <string name="speech_listening">Mendengarkan… bicara sekarang</string>
+    <string name="speech_no_permission">Izin mikrofon ditolak. Ketik saja pertanyaanmu ya.</string>
+
+    <!-- Jejak & Saya (versi awal) -->
+    <string name="jejak_title">📖 Jejakmu</string>
+    <string name="jejak_empty_title">Belum ada tempat yang kamu kunjungi.</string>
+    <string name="jejak_empty_body">Tempat yang kamu datangi akan tercatat otomatis di sini, lengkap dengan favorit, foto momen, dan koleksi.</string>
+    <string name="saya_default_name">Pengguna RAVEN</string>
+    <string name="saya_name_hint">Atur nama di Kontak darurat</string>
+    <string name="saya_contacts">🆘  Kontak darurat</string>
+    <string name="saya_settings">⚙️  Pengaturan (segera hadir)</string>
+    <string name="saya_about">ℹ️  Tentang RAVEN</string>
+    <string name="about_body">RAVEN, teman jalanmu.\n\nPeta: Google Maps. Data tempat: © kontributor OpenStreetMap (Overpass, Photon). Rute: OSRM / FOSSGIS. AI: Gemini.\n\nSemua data pribadi disimpan di HP-mu.</string>
+
     <!-- Rekomendasi AI (concierge lokasi) -->
     <string name="reco_route">Rute</string>
     <string name="reco_show_all">🗺 Lihat semua di peta</string>

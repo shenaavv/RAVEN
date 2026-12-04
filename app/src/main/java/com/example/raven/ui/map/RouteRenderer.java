@@ -35,7 +35,7 @@ public class RouteRenderer {
 
         PolylineOptions opt = new PolylineOptions().addAll(state.result.points).width(14f);
         if (state.result.straight) {
-            opt.color(ContextCompat.getColor(ctx, R.color.grey)).width(10f)
+            opt.color(ContextCompat.getColor(ctx, R.color.on_surface_variant)).width(10f)
                 .pattern(Arrays.asList(new Dash(30f), new Gap(20f)));
         } else {
             opt.color(ContextCompat.getColor(ctx, R.color.primary));

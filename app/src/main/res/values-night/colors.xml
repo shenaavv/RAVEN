@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Palet semantik RAVEN (mode gelap). Nama sama dengan values/colors.xml. -->
+<resources>
+    <color name="primary">#4D8EF0</color>
+    <color name="primary_container">#1D3354</color>
+    <color name="on_primary_container">#D6E4FB</color>
+    <color name="on_color">#FFFFFF</color>
+
+    <color name="background">#101317</color>
+    <color name="surface">#1A1E24</color>
+    <color name="surface_variant">#262B33</color>
+    <color name="on_surface">#E7EBF0</color>
+    <color name="on_surface_variant">#A3ADBA</color>
+    <color name="outline">#353C46</color>
+
+    <color name="sos">#E5483D</color>
+    <color name="success">#4CBF7D</color>
+    <color name="warning">#F0A43A</color>
+
+    <color name="marker_shadow">#66000000</color>
+    <color name="marker_ring">#FFFFFF</color>
+</resources>

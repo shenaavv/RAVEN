@@ -30,7 +30,7 @@ AI berperan sebagai **concierge lokasi**, **bukan** pemberi diagnosis medis atau
 Bagian di atas adalah arsitektur **target**. Kondisi kode sekarang masih berbeda:
 
 - ✅ (P2) MVVM untuk peta, chat, dan sensor:
-  - `ui/map`: `MapsActivity` (View) + `MapsViewModel`. `ui/chat`: `ChatSheet` (`BottomSheetDialogFragment`) + `ChatViewModel`. Keduanya di-scope ke `MapsActivity` dan berkomunikasi lewat ViewModel.
+  - `ui/map`: `MapFragment` (View) + `MapsViewModel`. `ui/chat`: `ChatSheet` (`BottomSheetDialogFragment`) + `ChatViewModel`. Keduanya di-scope ke `MainActivity` dan berkomunikasi lewat ViewModel.
   - Repository berupa singleton (`get()`) dengan method async (callback di main thread) di atas `AppExecutors`. `LocationRepository` menyimpan lokasi terakhir.
   - Event sekali pakai memakai `ui/Event`.
   - `sensors/FallDetector` dan `sensors/HeadingProvider` adalah lifecycle observer.
@@ -48,6 +48,11 @@ Bagian di atas adalah arsitektur **target**. Kondisi kode sekarang masih berbeda
   - `RecommendationRepository` memilih 3 tempat + alasan dari data (paling dekat, buka sekarang, favorit, pernah dikunjungi). Riwayat lewat interface `PlaceHistory` (masih `NONE`, diisi Room di P5/P6).
   - Chat menampilkan kartu rekomendasi (Rute per tempat + "Lihat semua di peta") dan baris darurat 119.
   - Unit test: `app/src/test/.../ConciergeTest` (`./gradlew testDebugUnitTest`).
+- ✅ (P4) Redesain UI:
+  - Tema Material3 DayNight, warna semantik (`values` + `values-night`; merah khusus SOS), dimens grid 8dp, `TextAppearance.Raven.*`.
+  - `ui/main/MainActivity`: bottom nav Peta · Jejak · Saya (fragment show/hide), FallDetector.
+  - `ui/map/MapFragment`: search bar = tanya AI (teks/suara/foto → ChatSheet), chip filter (Semua/Favorit/Dikunjungi/Buka sekarang), baris kategori (jumlah hanya dari cache), kartu tempat `BottomSheetBehavior` (Rute, AR, hasil lain), clustering android-maps-utils, peta gaya malam.
+  - `ui/jejak`, `ui/saya`: versi awal (Jejak masih keadaan kosong).
 - Belum ada Room.
 
 Perbarui bagian ini setiap kali satu tahap migrasi selesai.

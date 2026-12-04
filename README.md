@@ -19,7 +19,11 @@ com.example.raven
 │   └── model/            Place, PlaceQuery, AiIntent, Recommendation, EmergencyContact
 ├── ui/
 │   ├── Event             event sekali pakai (Toast/Snackbar/kamera) agar tidak muncul ulang saat diputar
-│   ├── map/              MapsActivity (View) + MapsViewModel, PlaceAdapter, RouteRenderer
+│   ├── main/             MainActivity: bottom nav Peta · Jejak · Saya (fragment show/hide), FallDetector
+│   ├── map/              MapFragment (View) + MapsViewModel, kartu tempat, baris kategori,
+│   │                     clustering (PlaceClusterRenderer, MarkerFactory), RouteRenderer, PlaceUi
+│   ├── jejak/            JejakFragment (keadaan kosong, diisi P5/P6)
+│   ├── saya/             SayaFragment (profil, kontak darurat, tentang)
 │   ├── chat/             ChatSheet (BottomSheetDialogFragment) + ChatViewModel, ChatAdapter, ChatItem
 │   ├── emergency/        EmergencyActivity + EmergencyViewModel, EmergencySettingsActivity
 │   │                     + EmergencySettingsViewModel, EmergencyActions (intent SMS/WA/telepon)
@@ -32,16 +36,16 @@ com.example.raven
 Alur data:
 
 ```
-MapsActivity ──aksi──▶ MapsViewModel ──▶ PlaceRepository / RouteRepository ──▶ AppExecutors.io ──▶ Http
+MapFragment ──aksi───▶ MapsViewModel ──▶ PlaceRepository / RouteRepository ──▶ AppExecutors.io ──▶ Http
      ▲                      │  ▲
      └──── LiveData ────────┘  │ pickFromChat(tempat, semua hasil)
                                │
 ChatSheet ──aksi──▶ ChatViewModel ──▶ AiRepository / PlaceRepository
      ▲                   │
      └──── LiveData ─────┘
-GPS (Activity) ──▶ MapsViewModel.onLocation ──▶ LocationRepository ◀── dibaca ChatViewModel
+GPS (MapFragment) ▶ MapsViewModel.onLocation ──▶ LocationRepository ◀── dibaca ChatViewModel
 ```
 
-- Kedua ViewModel di-scope ke `MapsActivity`, jadi hasil pencarian, rute, dan isi chat bertahan saat layar diputar.
-- ViewModel tidak menyimpan referensi Activity, View, atau `GoogleMap`. Activity menggambar ulang marker & rute dari state saat peta siap.
+- Kedua ViewModel di-scope ke `MainActivity`, jadi hasil pencarian, rute, dan isi chat bertahan saat layar diputar.
+- ViewModel tidak menyimpan referensi Activity, View, atau `GoogleMap`. MapFragment menggambar ulang marker & rute dari state saat peta siap.
 - Pesan sekali pakai (Toast, Snackbar "Coba lagi", gerak kamera) dibungkus `Event` agar tidak terulang setelah rotasi.
