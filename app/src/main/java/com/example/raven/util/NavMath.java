@@ -1,4 +1,4 @@
-package com.example.raven;
+package com.example.raven.util;
 
 import android.location.Location;
 import java.util.Locale;

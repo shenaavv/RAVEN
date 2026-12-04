@@ -13,14 +13,19 @@ com.example.raven
 │   ├── RouteRepository   OSRM / routed-car / routed-foot
 │   ├── AiRepository      Gemini REST, fallback AI lokal (mode offline)
 │   ├── LocationRepository lokasi terakhir (LiveData), dipakai peta & chat
-│   ├── Http, OsmCategory, OpeningHours, RepoCallback
-│   └── model/            Place, ActionCard
+│   ├── EmergencyContactRepository  nama + kontak darurat (SharedPreferences)
+│   ├── Http, OsmCategory, OpeningHours, RepoCallback, ApiKeys
+│   └── model/            Place, ActionCard, EmergencyContact
 ├── ui/
 │   ├── Event             event sekali pakai (Toast/Snackbar/kamera) agar tidak muncul ulang saat diputar
 │   ├── map/              MapsActivity (View) + MapsViewModel, PlaceAdapter, RouteRenderer
-│   └── chat/             ChatSheet (BottomSheetDialogFragment) + ChatViewModel, ChatAdapter, ChatItem
-├── sensors/              FallDetector (lifecycle observer), HeadingProvider
-└── Emergency*, ArNavigatorActivity, ApiKeys, NavMath   (belum dimigrasi)
+│   ├── chat/             ChatSheet (BottomSheetDialogFragment) + ChatViewModel, ChatAdapter, ChatItem
+│   ├── emergency/        EmergencyActivity + EmergencyViewModel, EmergencySettingsActivity
+│   │                     + EmergencySettingsViewModel, EmergencyActions (intent SMS/WA/telepon)
+│   └── ar/               ArNavigatorActivity + ArViewModel
+├── sensors/              FallDetector, HeadingProvider (keduanya lifecycle observer)
+├── util/                 NavMath (hitungan bearing/jarak murni)
+└── RavenApp
 ```
 
 Alur data:

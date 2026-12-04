@@ -1,10 +1,11 @@
-package com.example.raven;
+package com.example.raven.ui.emergency;
 
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.widget.Toast;
+import com.example.raven.data.model.EmergencyContact;
 import java.util.List;
 import java.util.Locale;
 
@@ -12,9 +13,9 @@ import java.util.Locale;
 public final class EmergencyActions {
     private EmergencyActions() {}
 
-    public static void sms(Context ctx, List<EmergencyPrefs.Contact> contacts, String msg) {
+    public static void sms(Context ctx, List<EmergencyContact> contacts, String msg) {
         StringBuilder to = new StringBuilder();
-        for (EmergencyPrefs.Contact c : contacts) {
+        for (EmergencyContact c : contacts) {
             if (to.length() > 0) to.append(';');
             to.append(c.phone.replaceAll("[^0-9+]", ""));
         }
@@ -23,7 +24,7 @@ public final class EmergencyActions {
         launch(ctx, i, "Tidak ada aplikasi SMS.");
     }
 
-    public static void whatsapp(Context ctx, EmergencyPrefs.Contact c, String msg) {
+    public static void whatsapp(Context ctx, EmergencyContact c, String msg) {
         Intent i = new Intent(Intent.ACTION_VIEW,
             Uri.parse("https://wa.me/" + waNumber(c.phone) + "?text=" + Uri.encode(msg)));
         launch(ctx, i, "WhatsApp tidak tersedia.");

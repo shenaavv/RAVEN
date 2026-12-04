@@ -14,12 +14,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".ArNavigatorActivity" android:exported="false"
+        <activity android:name=".ui.ar.ArNavigatorActivity" android:exported="false"
             android:screenOrientation="portrait" />
-        <activity android:name=".EmergencyActivity" android:exported="false"
+        <activity android:name=".ui.emergency.EmergencyActivity" android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
             android:launchMode="singleTop" />
-        <activity android:name=".EmergencySettingsActivity" android:exported="false"
+        <activity android:name=".ui.emergency.EmergencySettingsActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize" />
     </application>
 </manifest>

@@ -1,13 +1,16 @@
 package com.example.raven.sensors;
 
 import android.content.Context;
-import com.example.raven.NavMath;
+import com.example.raven.util.NavMath;
 import android.hardware.GeomagneticField;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.location.Location;
+import androidx.annotation.NonNull;
+import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.LifecycleOwner;
 
 /**
  * Arah hadap perangkat terhadap Utara sejati, untuk mode AR (HP dipegang tegak).
@@ -16,7 +19,7 @@ import android.location.Location;
  *   arah kamera yang dominan; saat HP mendatar, arah atas HP yang dominan. Transisinya mulus.
  * - Koreksi deklinasi magnetik via GeomagneticField setelah lokasi diketahui.
  */
-public class HeadingProvider implements SensorEventListener {
+public class HeadingProvider implements SensorEventListener, DefaultLifecycleObserver {
     public interface Listener {
         void onHeading(float trueHeadingDeg);
         void onAccuracyLow(boolean low);
@@ -43,6 +46,9 @@ public class HeadingProvider implements SensorEventListener {
 
     /** False jika HP tidak punya magnetometer: arah ke Utara tidak bisa diketahui. */
     public boolean isSupported() { return magnet != null && (rotation != null || accel != null); }
+
+    @Override public void onResume(@NonNull LifecycleOwner owner) { start(); }
+    @Override public void onPause(@NonNull LifecycleOwner owner) { stop(); }
 
     public void start() {
         if (!isSupported()) return;

@@ -67,6 +67,18 @@ public final class PlaceRepository {
     }
 
     /** Teks bebas: kategori yang dikenali -> Overpass, selain itu -> Photon (nama tempat). */
+    /** Versi async dari {@link #searchNearby}: jalan di AppExecutors.io(), hasil di main thread. */
+    public void searchNearbyAsync(OsmCategory category, double lat, double lng, RepoCallback<List<Place>> cb) {
+        AppExecutors.io().execute(() -> {
+            try {
+                List<Place> r = searchNearby(category, lat, lng);
+                AppExecutors.main(() -> cb.onSuccess(r));
+            } catch (PlaceException e) {
+                AppExecutors.main(() -> cb.onError(e.getMessage()));
+            }
+        });
+    }
+
     public List<Place> search(String text, double lat, double lng) throws PlaceException {
         OsmCategory c = OsmCategory.fromText(text);
         return c != null ? searchNearby(c, lat, lng) : searchByName(text, lat, lng);

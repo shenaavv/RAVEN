@@ -33,8 +33,10 @@ Bagian di atas adalah arsitektur **target**. Kondisi kode sekarang masih berbeda
   - `ui/map`: `MapsActivity` (View) + `MapsViewModel`. `ui/chat`: `ChatSheet` (`BottomSheetDialogFragment`) + `ChatViewModel`. Keduanya di-scope ke `MapsActivity` dan berkomunikasi lewat ViewModel.
   - Repository berupa singleton (`get()`) dengan method async (callback di main thread) di atas `AppExecutors`. `LocationRepository` menyimpan lokasi terakhir.
   - Event sekali pakai memakai `ui/Event`.
-  - `sensors/FallDetector` adalah lifecycle observer.
-  - Belum dimigrasi: `EmergencyActivity`, `EmergencySettingsActivity`, `ArNavigatorActivity` (masih di package root, logika di Activity).
+  - `sensors/FallDetector` dan `sensors/HeadingProvider` adalah lifecycle observer.
+  - `ui/emergency`: `EmergencyActivity` + `EmergencyViewModel` (hitung mundur, fase bantuan, RS terdekat), `EmergencySettingsActivity` + `EmergencySettingsViewModel`. Kontak darurat lewat `data/EmergencyContactRepository`.
+  - `ui/ar`: `ArNavigatorActivity` + `ArViewModel` (arah, jarak, deteksi sampai). Hitungan murni di `util/NavMath`.
+  - Semua layar sudah MVVM. Kamera, izin, GPS (FusedLocation), getar, dan intent tetap di Activity.
 - ✅ (P1) Data tempat dan rute sudah OSM:
   - `data/PlaceRepository`: Overpass + mirror, cache 10 menit, dan Photon.
   - `data/RouteRepository`: OSRM / routed-car / routed-foot.

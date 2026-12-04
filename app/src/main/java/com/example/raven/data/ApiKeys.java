@@ -1,6 +1,7 @@
-package com.example.raven;
+package com.example.raven.data;
 
 import android.util.Log;
+import com.example.raven.BuildConfig;
 
 /**
  * Sumber tunggal API key (dari BuildConfig / secrets.properties) + validasi yang jelas.
