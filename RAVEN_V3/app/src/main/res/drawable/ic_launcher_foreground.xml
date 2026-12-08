@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Glowing Outer Neon Ring (Electric Cyan) -->
+    <path
+        android:fillColor="#00F0FF"
+        android:pathData="M54,18 C73.882,18 90,34.118 90,54 C90,73.882 73.882,90 54,90 C34.118,90 18,73.882 18,54 C18,34.118 34.118,18 54,18 Z M54,23 C36.879,23 23,36.879 23,54 C23,71.121 36.879,85 54,85 C71.121,85 85,71.121 85,54 C85,36.879 71.121,23 54,23 Z"
+        android:alpha="0.8" />
+
+    <!-- Waze Pin / Raven Body Shape (Pure White) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,26 C41.85,26 32,35.85 32,48 C32,63.5 54,82 54,82 C54,82 76,63.5 76,48 C76,35.85 66.15,26 54,26 Z" />
+
+    <!-- Inner Neon Accent Eye / Core (Neon Hot Pink) -->
+    <path
+        android:fillColor="#FF007F"
+        android:pathData="M54,39 C49.03,39 45,43.03 45,48 C45,52.97 49.03,57 54,57 C58.97,57 63,52.97 63,48 C63,43.03 58.97,39 54,39 Z" />
+
+    <!-- Raven Geometric Wings (Cyan & Magenta Accents) -->
+    <path
+        android:fillColor="#00F0FF"
+        android:pathData="M32,46 L18,34 L28,52 Z" />
+    <path
+        android:fillColor="#FF007F"
+        android:pathData="M76,46 L90,34 L80,52 Z" />
+</vector>

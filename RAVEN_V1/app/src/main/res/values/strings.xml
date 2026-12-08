@@ -1,0 +1,88 @@
+<resources>
+    <string name="app_name">RAVEN</string>
+    <string name="hint_chat">Ceritakan kondisimu: sakit, lapar, motor mogok…</string>
+    <string name="welcome">Halo, aku RAVEN. Ceritakan kondisimu atau kirim foto, aku carikan tempat terdekat.</string>
+    <string name="navigate">Navigasi</string>
+    <string name="call_119">📞 Telepon 119</string>
+
+    <!-- Navigasi & layar Peta -->
+    <string name="tab_map">Peta</string>
+    <string name="tab_jejak">Jejak</string>
+    <string name="tab_saya">Saya</string>
+    <string name="ask_hint">Tanya RAVEN atau cari tempat…</string>
+    <string name="filter_all">Semua</string>
+    <string name="filter_fav">⭐ Favorit</string>
+    <string name="filter_visited">Dikunjungi</string>
+    <string name="filter_open">Buka sekarang</string>
+    <string name="sos">SOS</string>
+    <string name="cd_mic">Bicara ke RAVEN</string>
+    <string name="cd_camera">Kirim foto ke RAVEN</string>
+    <string name="cd_my_location">Lokasiku</string>
+    <string name="cd_sos">SOS darurat (tekan lama untuk simulasi jatuh)</string>
+    <string name="others_count">Hasil lain (%1$d)</string>
+    <string name="osm_attribution">Data tempat © kontributor OpenStreetMap</string>
+    <string name="speech_prompt">Bilang kamu butuh tempat apa…</string>
+    <string name="speech_unavailable">Pengenal suara tidak tersedia di HP ini. Ketik saja ya.</string>
+    <string name="speech_listening">Mendengarkan… bicara sekarang</string>
+    <string name="speech_no_permission">Izin mikrofon ditolak. Ketik saja pertanyaanmu ya.</string>
+
+    <!-- Jejak & Saya (versi awal) -->
+    <string name="jejak_title">📖 Jejakmu</string>
+    <string name="jejak_empty_title">Belum ada tempat yang kamu kunjungi.</string>
+    <string name="jejak_empty_body">Tempat yang kamu datangi akan tercatat otomatis di sini, lengkap dengan favorit, foto momen, dan koleksi.</string>
+    <string name="saya_default_name">Pengguna RAVEN</string>
+    <string name="saya_name_hint">Atur nama di Kontak darurat</string>
+    <string name="saya_contacts">🆘  Kontak darurat</string>
+    <string name="saya_settings">⚙️  Pengaturan (segera hadir)</string>
+    <string name="saya_about">ℹ️  Tentang RAVEN</string>
+    <string name="about_body">RAVEN, teman jalanmu.\n\nPeta: Google Maps. Data tempat: © kontributor OpenStreetMap (Overpass, Photon). Rute: OSRM / FOSSGIS. AI: Gemini.\n\nSemua data pribadi disimpan di HP-mu.</string>
+
+    <!-- Rekomendasi AI (concierge lokasi) -->
+    <string name="reco_route">Rute</string>
+    <string name="reco_show_all">🗺 Lihat semua di peta</string>
+    <string name="emergency_line">Kondisi darurat? Hubungi 119</string>
+
+    <!-- Mode darurat -->
+    <string name="emg_reason_fall">Sepertinya kamu terjatuh</string>
+    <string name="emg_reason_sos">SOS diaktifkan</string>
+    <string name="emg_reason_sim">Simulasi jatuh (demo)</string>
+    <string name="emg_countdown_hint">Kontak daruratmu akan dikabari jika tidak dibatalkan.</string>
+    <string name="emg_im_safe">SAYA AMAN</string>
+    <string name="emg_help_title">Mode Darurat Aktif</string>
+    <string name="emg_call_112">📞 Telepon 112</string>
+    <string name="emg_call_119">🚑 Telepon 119</string>
+    <string name="emg_contacts">Kabari kontak darurat</string>
+    <string name="emg_send_sms">✉️ Kirim SMS ke semua kontak</string>
+    <string name="emg_send_wa">WhatsApp %1$s</string>
+    <string name="emg_no_contacts">Belum ada kontak darurat.</string>
+    <string name="emg_setup_contacts">Atur kontak darurat</string>
+    <string name="emg_hospitals">Rumah sakit terdekat</string>
+    <string name="emg_done">Saya sudah aman, tutup</string>
+    <string name="emg_settings_title">Kontak Darurat</string>
+    <string name="emg_settings_hint">Saat jatuh terdeteksi atau SOS ditekan, RAVEN menyiapkan pesan berisi lokasimu untuk kontak ini.</string>
+    <string name="emg_your_name">Nama kamu</string>
+    <string name="emg_name_hint">Contoh: Budi</string>
+    <string name="emg_slot">Kontak %1$d</string>
+    <string name="emg_pick_contact">Pilih dari kontak</string>
+    <string name="emg_clear">Hapus</string>
+    <string name="emg_contact_name">Nama kontak</string>
+    <string name="emg_contact_phone">Nomor HP, contoh 0812…</string>
+    <string name="emg_save">Simpan</string>
+
+    <!-- Jaringan / OSM -->
+    <string name="offline_badge">⚡ mode offline</string>
+    <string name="retry">↻ Coba lagi</string>
+    <string name="route_car">🚗 Kendaraan</string>
+    <string name="route_foot">🚶 Jalan kaki</string>
+
+    <!-- AR Navigator -->
+    <string name="ar_mode">Mode AR</string>
+    <string name="ar_short">AR</string>
+    <string name="ar_cam_denied">Izin kamera ditolak. Panah arah tetap berfungsi seperti kompas, tapi tanpa tampilan kamera.</string>
+    <string name="ar_grant_cam">Izinkan kamera</string>
+    <string name="ar_calibrate">🧭 Kompas kurang akurat, gerakkan HP membentuk angka 8</string>
+    <string name="ar_arrived">Kamu sudah sampai! 🎉</string>
+    <string name="ar_no_target">Pilih tempat dulu di peta atau chat. Sementara panah menunjuk Utara.</string>
+    <string name="ar_no_compass">HP ini tidak punya sensor kompas (magnetometer), jadi panah arah tidak tersedia. Ikuti jarak di atas.</string>
+    <string name="ar_wait_gps">Menunggu GPS…</string>
+</resources>

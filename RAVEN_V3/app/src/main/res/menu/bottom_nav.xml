@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BottomNavigationView maksimal 5 item. Tab Sensor dibuka dari Beranda / tombol Sensor. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_home"
+        android:icon="@android:drawable/ic_menu_view"
+        android:title="@string/tab_home" />
+    <item
+        android:id="@+id/nav_map"
+        android:icon="@drawable/ic_nav_map"
+        android:title="@string/tab_map" />
+    <item
+        android:id="@+id/nav_missions"
+        android:icon="@android:drawable/ic_menu_agenda"
+        android:title="@string/tab_missions" />
+    <item
+        android:id="@+id/nav_coach"
+        android:icon="@android:drawable/ic_menu_help"
+        android:title="@string/tab_coach" />
+    <item
+        android:id="@+id/nav_history"
+        android:icon="@android:drawable/ic_menu_recent_history"
+        android:title="@string/tab_history" />
+</menu>

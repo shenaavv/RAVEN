@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Grid 8dp, satu radius sudut, elevasi halus. -->
+<resources>
+    <dimen name="space_half">4dp</dimen>
+    <dimen name="space_1">8dp</dimen>
+    <dimen name="space_2">16dp</dimen>
+    <dimen name="space_3">24dp</dimen>
+    <dimen name="space_4">32dp</dimen>
+
+    <dimen name="radius">16dp</dimen>
+    <dimen name="radius_small">12dp</dimen>
+
+    <dimen name="elevation_low">2dp</dimen>
+    <dimen name="elevation_mid">4dp</dimen>
+    <dimen name="elevation_high">8dp</dimen>
+
+    <dimen name="search_bar_height">56dp</dimen>
+    <dimen name="fab_size">48dp</dimen>
+    <dimen name="sos_size">56dp</dimen>
+    <dimen name="touch_target">48dp</dimen>
+    <dimen name="place_sheet_peek">168dp</dimen>
+    <dimen name="category_bar_height">56dp</dimen>
+</resources>

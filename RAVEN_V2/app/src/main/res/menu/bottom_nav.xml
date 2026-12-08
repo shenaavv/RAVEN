@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/tab_map" android:icon="@drawable/ic_nav_map" android:title="@string/tab_map" />
+    <item android:id="@+id/tab_jejak" android:icon="@drawable/ic_nav_jejak" android:title="@string/tab_jejak" />
+    <item android:id="@+id/tab_saya" android:icon="@drawable/ic_nav_saya" android:title="@string/tab_saya" />
+</menu>

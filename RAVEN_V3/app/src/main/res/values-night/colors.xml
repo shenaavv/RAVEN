@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Palet semantik RAVEN GTA 6 Vice City (mode gelap synthwave) -->
+<resources>
+    <!-- Aksi / Accent Neon GTA 6 (Neon Hot Pink & Electric Magenta) -->
+    <color name="primary">#FF2A9D</color>
+    <color name="primary_container">#4A0033</color>
+    <color name="on_primary_container">#FFB8E0</color>
+    <color name="on_color">#FFFFFF</color>
+
+    <!-- Netral Midnight Synthwave -->
+    <color name="background">#0F0619</color>
+    <color name="surface">#1C0B2E</color>
+    <color name="surface_variant">#2B1245</color>
+    <color name="on_surface">#FCE8F5</color>
+    <color name="on_surface_variant">#C4A5CC</color>
+    <color name="outline">#5E2378</color>
+
+    <!-- Status Neon -->
+    <color name="sos">#FF1744</color>
+    <color name="success">#00E676</color>
+    <color name="warning">#FFC400</color>
+
+    <!-- Tint Neon -->
+    <color name="primary_15">#33FF2A9D</color>
+
+    <!-- GTA 6 Vice City Electric Cyan Accent -->
+    <color name="accent">#00F0FF</color>
+    <color name="on_accent">#0B0414</color>
+
+    <!-- Marker peta -->
+    <color name="marker_shadow">#66FF007F</color>
+    <color name="marker_ring">#FFFFFF</color>
+</resources>

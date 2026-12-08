@@ -1,0 +1,94 @@
+<resources>
+    <string name="app_name">RAVEN</string>
+
+    <!-- Notifikasi -->
+    <string name="notification_channel_tracking">Pelacakan Aktivitas</string>
+    <string name="notification_channel_tracking_desc">Notifikasi saat sesi lari berjalan</string>
+    <string name="notification_channel_emergency">Darurat</string>
+    <string name="notification_channel_emergency_desc">Peringatan saat RAVEN mendeteksi kemungkinan jatuh</string>
+    <string name="notification_fall_title">Kamu terjatuh?</string>
+    <string name="notification_fall_text">Ketuk untuk membuka mode darurat atau membatalkan.</string>
+
+    <!-- Navigasi -->
+    <string name="tab_home">Beranda</string>
+    <string name="tab_map">Peta</string>
+    <string name="tab_missions">Misi</string>
+    <string name="tab_coach">Coach</string>
+    <string name="tab_history">Riwayat</string>
+
+    <!-- Keselamatan -->
+    <string name="sos">SOS</string>
+    <string name="cd_sos">SOS darurat (tekan lama untuk simulasi jatuh)</string>
+    <string name="safety_title">Keselamatan</string>
+    <string name="safety_fall_detection">Deteksi jatuh aktif saat aplikasi terbuka dan saat sesi rekam berjalan.</string>
+    <string name="safety_fall_no_accel">HP ini tidak punya akselerometer: deteksi jatuh tidak tersedia.</string>
+    <string name="safety_contacts">Atur kontak darurat</string>
+    <string name="safety_simulate">Simulasi jatuh (demo)</string>
+    <string name="home_open_sensors">Sensor &amp; keselamatan</string>
+
+    <!-- Peta: tempat terdekat, rute, AR -->
+    <string name="map_route">Rute</string>
+    <string name="map_ar">AR</string>
+    <string name="map_no_target">Pilih zona atau tempat di peta dulu.</string>
+    <string name="map_need_location">Menunggu GPS… coba lagi sebentar.</string>
+    <string name="map_route_straight">Server rute tidak terjangkau. Yang tampil hanya garis lurus (perkiraan).</string>
+    <string name="map_route_info">%1$s • %2$s • ≈%3$d mnt</string>
+    <string name="map_places_loading">Mencari %1$s terdekat…</string>
+    <string name="map_places_none">Tidak ada %1$s di sekitar. Coba kategori lain.</string>
+    <string name="map_places_count">%1$d %2$s ditemukan</string>
+    <string name="map_target_zone">Zona terdekat</string>
+    <string name="navigate">Navigasi</string>
+    <string name="osm_attribution">Data tempat © kontributor OpenStreetMap</string>
+
+    <!-- Coach: suara & tempat -->
+    <string name="cd_mic">Bicara ke Coach</string>
+    <string name="speech_listening">Mendengarkan… bicara sekarang</string>
+    <string name="speech_no_permission">Izin mikrofon ditolak. Ketik saja pertanyaanmu ya.</string>
+    <string name="coach_places_none">Tidak ada %1$s di dekatmu menurut data OpenStreetMap.</string>
+    <string name="coach_places_need_gps">Aku butuh lokasimu dulu untuk mencari %1$s. Aktifkan GPS dan beri izin lokasi.</string>
+    <string name="coach_places_header">%1$s terdekat (data OpenStreetMap):</string>
+
+    <!-- Mode darurat -->
+    <string name="emg_reason_fall">Sepertinya kamu terjatuh</string>
+    <string name="emg_reason_sos">SOS diaktifkan</string>
+    <string name="emg_reason_sim">Simulasi jatuh (demo)</string>
+    <string name="emg_countdown_hint">Kontak daruratmu akan dikabari jika tidak dibatalkan.</string>
+    <string name="emg_im_safe">SAYA AMAN</string>
+    <string name="emg_help_title">Mode Darurat Aktif</string>
+    <string name="emg_call_112">📞 Telepon 112</string>
+    <string name="emg_call_119">🚑 Telepon 119</string>
+    <string name="emg_contacts">Kabari kontak darurat</string>
+    <string name="emg_send_sms">✉️ Kirim SMS ke semua kontak</string>
+    <string name="emg_send_wa">WhatsApp %1$s</string>
+    <string name="emg_no_contacts">Belum ada kontak darurat.</string>
+    <string name="emg_setup_contacts">Atur kontak darurat</string>
+    <string name="emg_hospitals">Rumah sakit terdekat</string>
+    <string name="emg_done">Saya sudah aman, tutup</string>
+    <string name="emg_settings_title">Kontak Darurat</string>
+    <string name="emg_settings_hint">Saat jatuh terdeteksi atau SOS ditekan, RAVEN menyiapkan pesan berisi lokasimu untuk kontak ini.</string>
+    <string name="emg_your_name">Nama kamu</string>
+    <string name="emg_name_hint">Contoh: Budi</string>
+    <string name="emg_slot">Kontak %1$d</string>
+    <string name="emg_pick_contact">Pilih dari kontak</string>
+    <string name="emg_clear">Hapus</string>
+    <string name="emg_contact_name">Nama kontak</string>
+    <string name="emg_contact_phone">Nomor HP, contoh 0812…</string>
+    <string name="emg_save">Simpan</string>
+
+    <!-- Jaringan / OSM -->
+    <string name="offline_badge">⚡ mode offline</string>
+    <string name="retry">↻ Coba lagi</string>
+    <string name="route_car">🚗 Kendaraan</string>
+    <string name="route_foot">🚶 Jalan kaki</string>
+
+    <!-- AR Navigator -->
+    <string name="ar_mode">Mode AR</string>
+    <string name="ar_short">AR</string>
+    <string name="ar_cam_denied">Izin kamera ditolak. Panah arah tetap berfungsi seperti kompas, tapi tanpa tampilan kamera.</string>
+    <string name="ar_grant_cam">Izinkan kamera</string>
+    <string name="ar_calibrate">🧭 Kompas kurang akurat, gerakkan HP membentuk angka 8</string>
+    <string name="ar_arrived">Kamu sudah sampai! 🎉</string>
+    <string name="ar_no_target">Pilih tempat dulu di peta. Sementara panah menunjuk Utara.</string>
+    <string name="ar_no_compass">HP ini tidak punya sensor kompas (magnetometer), jadi panah arah tidak tersedia. Ikuti jarak di atas.</string>
+    <string name="ar_wait_gps">Menunggu GPS…</string>
+</resources>

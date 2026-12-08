@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Palet semantik RAVEN (mode terang). Inspired by Waze: High-Contrast Cyan, Yellow, and Deep Navy Slate.
+-->
+<resources>
+    <!-- Aksi (Waze Electric Cyan Blue) -->
+    <color name="primary">#00A3E0</color>
+    <color name="primary_container">#E0F7FE</color>
+    <color name="on_primary_container">#004F6E</color>
+    <!-- Teks/ikon di atas warna jenuh -->
+    <color name="on_color">#FFFFFF</color>
+
+    <!-- Netral High-Contrast -->
+    <color name="background">#F4F7FA</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_variant">#E6ECF2</color>
+    <color name="on_surface">#0F172A</color>
+    <color name="on_surface_variant">#475569</color>
+    <color name="outline">#CBD5E1</color>
+
+    <!-- Status Waze High-Visibility -->
+    <color name="sos">#FF2A55</color>
+    <color name="success">#10B981</color>
+    <color name="warning">#F59E0B</color>
+
+    <!-- AR & Waze Accent Yellow -->
+    <color name="accent">#FFC800</color>
+    <color name="on_accent">#0F172A</color>
+    <color name="ar_background">#0B0F14</color>
+    <color name="ar_scrim">#B30F172A</color>
+
+    <!-- Panel Navigasi Waze Slate Navy (Gelap High-Contrast) -->
+    <color name="nav_panel">#0F172A</color>
+    <color name="nav_chip">#1E293B</color>
+    <color name="on_nav">#FFFFFF</color>
+    <color name="on_nav_muted">#94A3B8</color>
+
+    <!-- Marker peta -->
+    <color name="marker_shadow">#50000000</color>
+    <color name="marker_ring">#FFFFFF</color>
+</resources>
