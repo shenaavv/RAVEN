@@ -52,8 +52,9 @@ Bagian di atas adalah arsitektur **target**. Kondisi kode sekarang masih berbeda
   - Tema Material3 DayNight, warna semantik (`values` + `values-night`; merah khusus SOS), dimens grid 8dp, `TextAppearance.Raven.*`.
   - `ui/main/MainActivity`: bottom nav Peta · Jejak · Saya (fragment show/hide), FallDetector.
   - `ui/map/MapFragment`: search bar = tanya AI (teks/suara/foto → ChatSheet), chip filter (Semua/Favorit/Dikunjungi/Buka sekarang), baris kategori (jumlah hanya dari cache), kartu tempat `BottomSheetBehavior` (Rute, AR, hasil lain), clustering android-maps-utils, peta gaya malam.
-  - `ui/jejak`, `ui/saya`: versi awal (Jejak masih keadaan kosong).
-- Belum ada Room.
+  - `ui/jejak`: rekam sesi lari/jalan/sepeda dengan panel gelap (jarak, waktu, pace, langkah). Sesi direkam `tracking/TrackingService` (foreground, GPS + langkah + akselerometer + cahaya) dan disimpan lewat `data/SessionRepository` ke Room (`data/db`, tabel `sessions`). `ui/saya`: versi awal.
+- Room hanya untuk riwayat sesi. Zona, misi, dan AI coach dari ATLAS belum dipindah.
+- Font utama Atkinson Hyperlegible (`res/font`, lisensi di `licenses/`).
 
 Perbarui bagian ini setiap kali satu tahap migrasi selesai.
 

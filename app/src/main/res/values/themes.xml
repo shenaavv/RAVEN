@@ -25,6 +25,10 @@
         <item name="android:navigationBarColor">@color/surface</item>
         <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
         <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Raven.BottomSheetDialog</item>
+        <!-- Komponen Material (tombol, chip, teks) ikut font utama RAVEN -->
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Raven.Title</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Raven.Body</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Raven.Label</item>
     </style>
 
     <style name="ThemeOverlay.Raven.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">

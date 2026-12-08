@@ -24,7 +24,7 @@
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent" android:layout_height="@dimen/search_bar_height"
                 android:layout_marginStart="@dimen/space_2" android:layout_marginEnd="@dimen/space_2"
-                app:cardBackgroundColor="@color/surface" app:cardCornerRadius="28dp"
+                app:cardBackgroundColor="@color/nav_panel" app:cardCornerRadius="28dp"
                 app:cardElevation="@dimen/elevation_mid" app:strokeWidth="0dp">
 
                 <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
@@ -32,7 +32,7 @@
                     android:paddingStart="@dimen/space_2" android:paddingEnd="@dimen/space_half">
                     <ImageView android:layout_width="24dp" android:layout_height="24dp"
                         android:importantForAccessibility="no" android:src="@drawable/ic_search"
-                        app:tint="@color/on_surface_variant" />
+                        app:tint="@color/on_nav_muted" />
                     <EditText
                         android:id="@+id/etAsk" android:layout_width="0dp" android:layout_height="match_parent"
                         android:layout_weight="1" android:background="@null" android:hint="@string/ask_hint"
@@ -40,17 +40,17 @@
                         android:inputType="textCapSentences" android:maxLines="1"
                         android:paddingStart="@dimen/space_1" android:paddingEnd="@dimen/space_1"
                         android:textAppearance="@style/TextAppearance.Raven.Body"
-                        android:textColorHint="@color/on_surface_variant" />
+                        android:textColor="@color/on_nav" android:textColorHint="@color/on_nav_muted" />
                     <ImageButton
                         android:id="@+id/btnMic" android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="@string/cd_mic" android:src="@drawable/ic_mic"
-                        app:tint="@color/on_surface_variant" />
+                        app:tint="@color/on_nav_muted" />
                     <ImageButton
                         android:id="@+id/btnCam" android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="@string/cd_camera" android:src="@drawable/ic_camera"
-                        app:tint="@color/on_surface_variant" />
+                        app:tint="@color/on_nav_muted" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

@@ -1,19 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Tipografi tiga level: Title, Body, Caption. -->
 <resources>
+    <!-- Font utama: Atkinson Hyperlegible (fonts di res/font). fontFamily untuk API 24-25, android:fontFamily untuk API 26+. -->
     <style name="TextAppearance.Raven.Title" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/atkinson</item>
+        <item name="android:fontFamily">@font/atkinson</item>
         <item name="android:textSize">18sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/on_surface</item>
     </style>
 
     <style name="TextAppearance.Raven.Body" parent="TextAppearance.Material3.BodyMedium">
-        <item name="android:textSize">14sp</item>
+        <item name="fontFamily">@font/atkinson</item>
+        <item name="android:fontFamily">@font/atkinson</item>
+        <item name="android:textSize">15sp</item>
         <item name="android:textColor">@color/on_surface</item>
     </style>
 
+    <style name="TextAppearance.Raven.Label" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">@font/atkinson</item>
+        <item name="android:fontFamily">@font/atkinson</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
     <style name="TextAppearance.Raven.Caption" parent="TextAppearance.Material3.BodySmall">
-        <item name="android:textSize">12sp</item>
+        <item name="fontFamily">@font/atkinson</item>
+        <item name="android:fontFamily">@font/atkinson</item>
+        <item name="android:textSize">13sp</item>
         <item name="android:textColor">@color/on_surface_variant</item>
     </style>
 

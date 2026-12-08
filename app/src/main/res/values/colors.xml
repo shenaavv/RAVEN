@@ -31,6 +31,12 @@
     <color name="ar_background">#0B0F14</color>
     <color name="ar_scrim">#B3141E2E</color>
 
+    <!-- Panel rekam (Jejak): selalu gelap, seperti panel navigasi; sama di terang & gelap -->
+    <color name="nav_panel">#14233D</color>
+    <color name="nav_chip">#2A3B57</color>
+    <color name="on_nav">#FFFFFF</color>
+    <color name="on_nav_muted">#B4C2D6</color>
+
     <!-- Marker peta -->
     <color name="marker_shadow">#40000000</color>
     <color name="marker_ring">#FFFFFF</color>

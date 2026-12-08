@@ -26,10 +26,29 @@
     <string name="speech_listening">Mendengarkan… bicara sekarang</string>
     <string name="speech_no_permission">Izin mikrofon ditolak. Ketik saja pertanyaanmu ya.</string>
 
-    <!-- Jejak & Saya (versi awal) -->
-    <string name="jejak_title">📖 Jejakmu</string>
-    <string name="jejak_empty_title">Belum ada tempat yang kamu kunjungi.</string>
-    <string name="jejak_empty_body">Tempat yang kamu datangi akan tercatat otomatis di sini, lengkap dengan favorit, foto momen, dan koleksi.</string>
+    <!-- Jejak: rekam sesi & riwayat -->
+    <string name="jejak_title">Jejak</string>
+    <string name="jejak_history">Riwayat sesi</string>
+    <string name="jejak_empty_title">Belum ada sesi tersimpan.</string>
+    <string name="jejak_empty_body">Pilih jenis sesi lalu tekan Mulai. Riwayat lari, jalan, dan sepeda tersimpan di sini.</string>
+    <string name="track_idle">Pilih jenis sesi, lalu mulai merekam</string>
+    <string name="track_start">Mulai</string>
+    <string name="track_stop">Berhenti</string>
+    <string name="track_time">Waktu</string>
+    <string name="track_pace">Pace</string>
+    <string name="track_steps">Langkah</string>
+    <string name="track_need_permission">Izinkan lokasi agar sesi bisa direkam.</string>
+    <string name="session_run">Lari</string>
+    <string name="session_walk">Jalan</string>
+    <string name="session_cycle">Sepeda</string>
+    <string name="session_saved">Sesi %1$s tersimpan</string>
+    <string name="session_finished">Sesi selesai: %1$s</string>
+    <string name="session_save_failed">Sesi tidak tersimpan. Coba rekam lagi.</string>
+    <string name="notification_channel_tracking">Rekaman sesi</string>
+    <string name="notification_channel_tracking_desc">Notifikasi saat sesi sedang direkam</string>
+    <string name="notification_channel_result">Hasil sesi</string>
+
+    <!-- Saya (versi awal) -->
     <string name="saya_default_name">Pengguna RAVEN</string>
     <string name="saya_name_hint">Atur nama di Kontak darurat</string>
     <string name="saya_contacts">🆘  Kontak darurat</string>

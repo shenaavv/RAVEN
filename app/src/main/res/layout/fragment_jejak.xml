@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Tab Jejak: panel rekam (gelap, seperti panel navigasi) di atas, riwayat sesi di bawah. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background"
@@ -12,9 +14,176 @@
         android:layout_marginTop="@dimen/space_1"
         android:text="@string/jejak_title"
         android:textAppearance="@style/TextAppearance.Raven.Title"
-        android:textColor="@color/on_surface" />
+        android:textSize="22sp" />
 
     <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_2"
+        android:background="@drawable/bg_nav_panel"
+        android:orientation="vertical"
+        android:padding="@dimen/space_2">
+
+        <TextView
+            android:id="@+id/tvTrackLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/track_idle"
+            android:textAppearance="@style/TextAppearance.Raven.Caption"
+            android:textColor="@color/on_nav_muted" />
+
+        <TextView
+            android:id="@+id/tvTrackDistance"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_half"
+            android:textColor="@color/on_nav"
+            android:textSize="40sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_1"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvTrackTime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/on_nav"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/track_time"
+                    android:textAppearance="@style/TextAppearance.Raven.Caption"
+                    android:textColor="@color/on_nav_muted" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvTrackPace"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/on_nav"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/track_pace"
+                    android:textAppearance="@style/TextAppearance.Raven.Caption"
+                    android:textColor="@color/on_nav_muted" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvTrackSteps"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/on_nav"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/track_steps"
+                    android:textAppearance="@style/TextAppearance.Raven.Caption"
+                    android:textColor="@color/on_nav_muted" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_2"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSportRun"
+                style="@style/Widget.Raven.Button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/session_run"
+                android:textColor="@color/on_color"
+                app:backgroundTint="@color/primary" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSportWalk"
+                style="@style/Widget.Raven.Button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_half"
+                android:layout_weight="1"
+                android:text="@string/session_walk"
+                android:textColor="@color/on_color"
+                app:backgroundTint="@color/nav_chip" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSportCycle"
+                style="@style/Widget.Raven.Button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_half"
+                android:layout_weight="1"
+                android:text="@string/session_cycle"
+                android:textColor="@color/on_color"
+                app:backgroundTint="@color/nav_chip" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTrackStart"
+            style="@style/Widget.Raven.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_1"
+            android:text="@string/track_start"
+            android:textColor="@color/on_color"
+            app:backgroundTint="@color/primary" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTrackStop"
+            style="@style/Widget.Raven.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_1"
+            android:text="@string/track_stop"
+            android:textColor="@color/nav_panel"
+            android:visibility="gone"
+            app:backgroundTint="@color/on_nav" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_3"
+        android:text="@string/jejak_history"
+        android:textAppearance="@style/TextAppearance.Raven.Title" />
+
+    <LinearLayout
+        android:id="@+id/layoutSessionsEmpty"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -25,17 +194,9 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="🗺️"
-            android:textSize="56sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_2"
             android:gravity="center"
             android:text="@string/jejak_empty_title"
-            android:textAppearance="@style/TextAppearance.Raven.Title"
-            android:textColor="@color/on_surface" />
+            android:textAppearance="@style/TextAppearance.Raven.Title" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -43,7 +204,15 @@
             android:layout_marginTop="@dimen/space_1"
             android:gravity="center"
             android:text="@string/jejak_empty_body"
-            android:textAppearance="@style/TextAppearance.Raven.Body"
-            android:textColor="@color/on_surface_variant" />
+            android:textAppearance="@style/TextAppearance.Raven.Caption" />
     </LinearLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvSessions"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="@dimen/space_1"
+        android:clipToPadding="false"
+        android:visibility="gone" />
 </LinearLayout>
