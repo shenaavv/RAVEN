@@ -1,5 +1,7 @@
 # RAVEN - Real-time AI Vision & Environment Navigator
-Android (Java + XML). Pencarian tempat langsung (Google Places) + peta + chatbot AI (Gemini, teks & foto) + navigasi + rekam sesi olahraga.
+**Context-Aware Android Navigation with AI Chatbot, Camera Vision, and Live Google Maps Place Discovery**
+
+Android (Java + XML). Peta Google Maps + penemuan tempat langsung dari OpenStreetMap (Overpass, Photon) + chatbot AI Gemini (teks & foto) + kamera AR navigasi + rekam sesi olahraga.
 
 ## Arsitektur
 
