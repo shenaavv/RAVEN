@@ -54,6 +54,26 @@ public class ConciergeTest {
         assertEquals(Integer.valueOf(2000), AiRepository.local("bengkel 2 km", false).query.maxDistanceM);
     }
 
+    @Test public void vibeWalkMapsToParkOrWalkMode() {
+        AiIntent a = AiRepository.local("jalan sore santai", false);
+        assertEquals(OsmCategory.TAMAN, a.query.category);
+        assertEquals(RouteRepository.Mode.JALAN, a.query.mode);
+        assertEquals(OsmCategory.KAFE, cat("jalan sore santai cari kafe & taman"));
+    }
+
+    @Test public void vibeWithVehicleKeepsVehicleMode() {
+        AiIntent a = AiRepository.local("santai naik motor cari taman", false);
+        assertEquals(RouteRepository.Mode.KENDARAAN, a.query.mode);
+    }
+
+    @Test public void multipleCategoriesMentionTheOtherInReply() {
+        AiIntent a = AiRepository.local("cari kafe dan taman", false);
+        assertEquals(OsmCategory.KAFE, a.query.category);
+        assertTrue(a.reply.contains("taman"));
+        AiIntent single = AiRepository.local("cari kafe", false);
+        assertTrue(!single.reply.contains("juga bisa"));
+    }
+
     @Test public void unknownGivesHintWithoutQuery() {
         AiIntent a = AiRepository.local("halo apa kabar", false);
         assertNull(a.query);

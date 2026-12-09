@@ -44,7 +44,7 @@ Bagian di atas adalah arsitektur **target**. Kondisi kode sekarang masih berbeda
   - `data/OpeningHours`: parser jam buka.
   - Tidak ada lagi panggilan REST Google.
 - ✅ (P3) AI = concierge lokasi (tanpa diagnosis/langkah pertolongan):
-  - `AiRepository` mengembalikan `AiIntent` (intent, kategori/`name_query`, filter buka/jarak/mode, reply, emergency). Fallback lokal: kata spesifik dulu, baru kata umum.
+  - `AiRepository` mengembalikan `AiIntent` (intent, kategori/`name_query`, filter buka/jarak/mode, reply, emergency). Fallback lokal: kata spesifik dulu, baru kata umum, lalu vibe jalan (santai/sore/healing/piknik → taman, mode jalan kaki). Jika lebih dari satu kategori disebut, reply menyebut kebutuhan kedua.
   - `RecommendationRepository` memilih 3 tempat + alasan dari data (paling dekat, buka sekarang, favorit, pernah dikunjungi). Riwayat lewat interface `PlaceHistory` (masih `NONE`, diisi Room di P5/P6).
   - Chat menampilkan kartu rekomendasi (Rute per tempat + "Lihat semua di peta") dan baris darurat 119.
   - Unit test: `app/src/test/.../ConciergeTest` (`./gradlew testDebugUnitTest`).
@@ -52,7 +52,10 @@ Bagian di atas adalah arsitektur **target**. Kondisi kode sekarang masih berbeda
   - Tema Material3 DayNight, warna semantik (`values` + `values-night`; merah khusus SOS), dimens grid 8dp, `TextAppearance.Raven.*`.
   - `ui/main/MainActivity`: bottom nav Peta · Jejak · Saya (fragment show/hide), FallDetector.
   - `ui/map/MapFragment`: search bar = tanya AI (teks/suara/foto → ChatSheet), chip filter (Semua/Favorit/Dikunjungi/Buka sekarang), baris kategori (jumlah hanya dari cache), kartu tempat `BottomSheetBehavior` (Rute, AR, hasil lain), clustering android-maps-utils, peta gaya malam.
-  - `ui/jejak`: rekam sesi lari/jalan/sepeda dengan panel gelap (jarak, waktu, pace, langkah). Sesi direkam `tracking/TrackingService` (foreground, GPS + langkah + akselerometer + cahaya) dan disimpan lewat `data/SessionRepository` ke Room (`data/db`, tabel `sessions`). `ui/saya`: versi awal.
+  - `ui/jejak`: rekam sesi lari/jalan/sepeda dengan panel gelap (jarak, waktu, pace, langkah). Sesi direkam `tracking/TrackingService` (foreground, GPS + langkah + akselerometer + cahaya) dan disimpan lewat `data/SessionRepository` ke Room (`data/db`, tabel `sessions`).
+- ✅ (V2-T2) Riwayat Jejak: ketuk sesi → `ui/jejak/SessionDetailSheet` (metrik + sketsa rute lewat `RouteSketchView`, digambar sendiri sehingga offline). Rute kosong/rusak → pesan jujur, bukan data palsu.
+- ✅ (V2-T3) `ui/saya`: `SayaViewModel` menampilkan status AI (key Gemini ada/tidak) dan ketersediaan sensor, serta aksi hapus riwayat sesi dengan konfirmasi.
+- Belum dikerjakan: penanda titik/momen saat sesi berjalan (Fitur B.2 brief V2).
 - Room hanya untuk riwayat sesi. Zona, misi, dan AI coach dari ATLAS belum dipindah.
 - Font utama Atkinson Hyperlegible (`res/font`, lisensi di `licenses/`).
 

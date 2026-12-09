@@ -8,6 +8,8 @@ import com.example.raven.data.model.PlaceQuery;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
@@ -44,6 +46,9 @@ public final class AiRepository {
         + "- open_now true jika pengguna minta yang buka sekarang/malam ini/24 jam.\n"
         + "- max_distance_m hanya jika pengguna menyebut jarak (\"500 meter\" -> 500, \"2 km\" -> 2000).\n"
         + "- mode jalan jika pengguna jalan kaki, kendaraan jika naik motor/mobil, selain itu null.\n"
+        + "- Vibe/suasana jalan (\"jalan sore santai\", \"healing\", \"piknik\") -> category taman atau kafe sesuai kata, mode jalan.\n"
+        + "- Jika pengguna menyebut lebih dari satu kebutuhan (\"kafe & taman\"), pilih yang disebut paling dulu untuk category, "
+        + "dan sebut di reply bahwa kebutuhan lain bisa dicari setelahnya.\n"
         + "- Obrolan biasa -> intent lainnya, category null, name_query null.\n"
         + "Contoh: \"aku sakit mau beli obat\" -> {\"intent\":\"cari_tempat\",\"category\":\"apotek\",\"name_query\":null,"
         + "\"filters\":{\"open_now\":false,\"max_distance_m\":null,\"mode\":null},"
@@ -145,6 +150,14 @@ public final class AiRepository {
         {OsmCategory.ATM, new String[]{"uang"}},
     };
 
+    /** Vibe jalan santai: dipakai setelah kata spesifik & umum tidak cocok. */
+    private static final Object[][] VIBE = {
+        {OsmCategory.TAMAN, new String[]{"santai", "sore", "healing", "piknik", "adem", "hijau"}},
+    };
+
+    /** Kata yang menandakan jalan kaki (walking tour), dipakai jika tidak ada motor/mobil. */
+    private static final String[] WALK_WORDS = {"jalan kaki", "jalan santai", "jalan sore", "jalan-jalan", "walking", "jalan"};
+
     private static final Pattern DISTANCE = Pattern.compile("(\\d+(?:[.,]\\d+)?)\\s*(km|kilo|m|meter)\\b");
 
     static AiIntent local(String text, boolean hasImage) {
@@ -155,20 +168,25 @@ public final class AiRepository {
 
     private static AiIntent localRules(String s, boolean hasImage) {
         boolean openNow = hasWord(s, "buka", "24 jam", "malam ini");
-        RouteRepository.Mode mode = hasWord(s, "jalan kaki")
-            ? RouteRepository.Mode.JALAN
-            : hasWord(s, "motor", "mobil") ? RouteRepository.Mode.KENDARAAN : null;
+        boolean vehicle = hasWord(s, "motor", "mobil");
+        RouteRepository.Mode mode = hasWord(s, "jalan kaki") ? RouteRepository.Mode.JALAN
+            : vehicle ? RouteRepository.Mode.KENDARAAN
+            : hasWord(s, WALK_WORDS) ? RouteRepository.Mode.JALAN : null;
         Integer maxDist = distance(s);
 
         if (hasWord(s, EMERGENCY_WORDS)) {
             return AiIntent.of(AiIntent.DARURAT, "Ini terdengar darurat, aku carikan rumah sakit/IGD terdekat.", true,
                 new PlaceQuery(OsmCategory.RUMAH_SAKIT, null, openNow, null, mode));
         }
-        OsmCategory c = match(s, SPECIFIC);
-        if (c == null) c = match(s, GENERAL);
+        List<OsmCategory> specific = matchAll(s, SPECIFIC);
+        OsmCategory c = !specific.isEmpty() ? specific.get(0) : match(s, GENERAL);
+        if (c == null) c = match(s, VIBE);
         if (c != null) {
-            return AiIntent.of(AiIntent.CARI_TEMPAT, "Oke, aku carikan " + c.label.toLowerCase(Locale.ROOT) + " terdekat ya.",
-                false, new PlaceQuery(c, null, openNow, maxDist, mode));
+            String reply = "Oke, aku carikan " + c.label.toLowerCase(Locale.ROOT) + " terdekat ya.";
+            if (specific.size() > 1) {
+                reply += " Setelah itu, " + specific.get(1).label.toLowerCase(Locale.ROOT) + " juga bisa kubantu cari.";
+            }
+            return AiIntent.of(AiIntent.CARI_TEMPAT, reply, false, new PlaceQuery(c, null, openNow, maxDist, mode));
         }
         String hint = hasImage
             ? "Mode offline belum bisa membaca foto. Ketik tempat yang kamu cari, misal \"apotek\" atau \"bengkel\"."
@@ -177,8 +195,17 @@ public final class AiRepository {
     }
 
     private static OsmCategory match(String s, Object[][] table) {
-        for (Object[] row : table) if (hasWord(s, (String[]) row[1])) return (OsmCategory) row[0];
-        return null;
+        List<OsmCategory> all = matchAll(s, table);
+        return all.isEmpty() ? null : all.get(0);
+    }
+
+    /** Semua kategori yang cocok, urut sesuai tabel (kata spesifik didahulukan). */
+    private static List<OsmCategory> matchAll(String s, Object[][] table) {
+        List<OsmCategory> out = new ArrayList<>();
+        for (Object[] row : table) {
+            if (hasWord(s, (String[]) row[1])) out.add((OsmCategory) row[0]);
+        }
+        return out;
     }
 
     /** Cocok sebagai kata/frasa utuh (agar "rs" tidak cocok dengan "kursus"). */

@@ -15,4 +15,7 @@ public interface ActivityDao {
 
     @Insert
     long insert(ActivityRecord record);
+
+    @Query("DELETE FROM sessions")
+    int deleteAll();
 }

@@ -10,6 +10,10 @@ import com.example.raven.data.db.ActivityRecord;
 import com.example.raven.data.db.RavenDatabase;
 import com.example.raven.tracking.TrackingState;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -60,6 +64,38 @@ public final class SessionRepository {
             }
             AppExecutors.main(() -> callback.onSuccess(record));
         });
+    }
+
+    /** Hapus semua riwayat sesi lokal. Callback selalu di main thread. */
+    public void clearAll(RepoCallback<Void> callback) {
+        AppExecutors.io().execute(() -> {
+            try {
+                db.activityDao().deleteAll();
+                AppExecutors.main(() -> callback.onSuccess(null));
+            } catch (SQLiteException e) {
+                String message = appContext.getString(R.string.session_clear_failed);
+                AppExecutors.main(() -> callback.onError(message));
+            }
+        });
+    }
+
+    /**
+     * Baca rute JSON [[lat,lng],...] yang tersimpan. Data kosong atau rusak
+     * menghasilkan daftar kosong (UI menampilkan fallback ringkasan, bukan data palsu).
+     */
+    public static List<double[]> decodeRoute(String json) {
+        List<double[]> out = new ArrayList<>();
+        if (json == null || json.isEmpty()) return out;
+        try {
+            JSONArray arr = new JSONArray(json);
+            for (int i = 0; i < arr.length(); i++) {
+                JSONArray p = arr.getJSONArray(i);
+                out.add(new double[]{p.getDouble(0), p.getDouble(1)});
+            }
+        } catch (JSONException e) {
+            return new ArrayList<>();
+        }
+        return out;
     }
 
     /** Format JSON [[lat,lng],...]. */

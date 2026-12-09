@@ -20,7 +20,17 @@ import java.util.List;
 /** Daftar sesi yang sudah tersimpan, terbaru di atas. */
 public class SessionAdapter extends RecyclerView.Adapter<SessionAdapter.VH> {
 
+    /** Dipanggil saat satu sesi di riwayat diketuk. */
+    public interface OnSessionClick {
+        void onClick(ActivityRecord record);
+    }
+
+    private final OnSessionClick clickListener;
     private List<ActivityRecord> items = Collections.emptyList();
+
+    public SessionAdapter(OnSessionClick clickListener) {
+        this.clickListener = clickListener;
+    }
 
     public void submit(List<ActivityRecord> sessions) {
         items = sessions == null ? Collections.emptyList() : sessions;
@@ -36,7 +46,9 @@ public class SessionAdapter extends RecyclerView.Adapter<SessionAdapter.VH> {
 
     @Override
     public void onBindViewHolder(@NonNull VH holder, int position) {
-        holder.bind(items.get(position));
+        ActivityRecord record = items.get(position);
+        holder.bind(record);
+        holder.itemView.setOnClickListener(v -> clickListener.onClick(record));
     }
 
     @Override

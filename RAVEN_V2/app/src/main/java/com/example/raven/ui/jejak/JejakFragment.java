@@ -85,7 +85,8 @@ public class JejakFragment extends Fragment {
         });
         btnStop.setOnClickListener(x -> vm.stop());
 
-        adapter = new SessionAdapter();
+        adapter = new SessionAdapter(record ->
+                SessionDetailSheet.newInstance(record).show(getParentFragmentManager(), "session_detail"));
         rvSessions.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvSessions.setAdapter(adapter);
 

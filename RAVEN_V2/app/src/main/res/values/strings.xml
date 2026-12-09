@@ -104,4 +104,21 @@
     <string name="ar_no_target">Pilih tempat dulu di peta atau chat. Sementara panah menunjuk Utara.</string>
     <string name="ar_no_compass">HP ini tidak punya sensor kompas (magnetometer), jadi panah arah tidak tersedia. Ikuti jarak di atas.</string>
     <string name="ar_wait_gps">Menunggu GPS…</string>
+    <string name="session_detail_distance">Jarak</string>
+    <string name="session_detail_calories">Kalori</string>
+    <string name="session_detail_route_title">Rute</string>
+    <string name="session_detail_no_route">Rute tidak tersimpan untuk sesi ini. Hanya ringkasan yang ditampilkan.</string>
+    <string name="session_detail_close">Tutup</string>
+    <string name="session_clear_failed">Riwayat tidak bisa dihapus. Coba lagi.</string>
+    <string name="saya_status_title">Status aplikasi</string>
+    <string name="saya_status_ai_on">AI: Gemini aktif (dengan cadangan lokal)</string>
+    <string name="saya_status_ai_off">AI: mode offline (pencarian kata kunci lokal)</string>
+    <string name="saya_status_sensors_ok">Sensor aktif: %1$s</string>
+    <string name="saya_status_sensors_missing">Tidak tersedia di HP ini: %1$s</string>
+    <string name="saya_row_clear">Hapus riwayat sesi</string>
+    <string name="saya_clear_title">Hapus riwayat sesi?</string>
+    <string name="saya_clear_body">Semua sesi yang tersimpan di HP ini akan dihapus dan tidak bisa dikembalikan.</string>
+    <string name="saya_clear_confirm">Hapus</string>
+    <string name="saya_clear_cancel">Batal</string>
+    <string name="saya_clear_done">Riwayat sesi sudah dihapus.</string>
 </resources>
