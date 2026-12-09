@@ -59,6 +59,64 @@
                 android:layout_marginTop="@dimen/space_half" android:indeterminate="true"
                 android:visibility="gone" app:indicatorColor="@color/primary" app:trackThickness="3dp" />
 
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardActiveTracking"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_2"
+                android:layout_marginEnd="@dimen/space_2"
+                android:layout_marginTop="@dimen/space_half"
+                android:visibility="gone"
+                app:cardBackgroundColor="@color/nav_panel"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="@dimen/elevation_mid"
+                app:strokeColor="@color/primary"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvActiveTrackLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="🏃 Sesi Lari Aktif"
+                            android:textAppearance="@style/TextAppearance.Raven.Caption"
+                            android:textColor="@color/primary"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvActiveTrackStats"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="0,00 km • 00:00"
+                            android:textAppearance="@style/TextAppearance.Raven.Body"
+                            android:textColor="@color/on_nav"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnGoToJejak"
+                        style="@style/Widget.Raven.Button"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:paddingStart="@dimen/space_2"
+                        android:paddingEnd="@dimen/space_2"
+                        android:text="Ke Jejak"
+                        android:textSize="12sp"
+                        app:backgroundTint="@color/primary" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
             <HorizontalScrollView
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:clipToPadding="false" android:paddingStart="@dimen/space_2" android:paddingEnd="@dimen/space_2"

@@ -32,7 +32,10 @@ import com.example.raven.R;
 import com.example.raven.data.RouteRepository;
 import com.example.raven.data.model.Place;
 import com.example.raven.sensors.SpeechInput;
+import com.example.raven.tracking.TrackingManager;
+import com.example.raven.tracking.TrackingState;
 import com.example.raven.ui.ar.ArNavigatorActivity;
+import com.example.raven.util.Fmt;
 import com.example.raven.ui.chat.ChatSheet;
 import com.example.raven.ui.chat.ChatViewModel;
 import com.example.raven.ui.emergency.EmergencyActivity;
@@ -72,11 +75,11 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
     private MarkerFactory icons;
     private RouteRenderer routeRenderer;
 
-    private View topBar, placeSheet, rvCategories;
+    private View topBar, placeSheet, rvCategories, cardActiveTracking;
     private EditText etAsk;
     private LinearProgressIndicator progress;
     private ChipGroup filterChips;
-    private TextView tvName, tvEmoji, tvMeta, tvOpen, tvAddr, tvOthers;
+    private TextView tvName, tvEmoji, tvMeta, tvOpen, tvAddr, tvOthers, tvActiveTrackLabel, tvActiveTrackStats;
     private BottomSheetBehavior<View> sheet;
     private CategoryAdapter categoryAdapter;
     private PlaceListAdapter othersAdapter;
@@ -128,6 +131,17 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
         tvOpen = v.findViewById(R.id.tvPlaceOpen);
         tvAddr = v.findViewById(R.id.tvPlaceAddr);
         tvOthers = v.findViewById(R.id.tvOthers);
+        cardActiveTracking = v.findViewById(R.id.cardActiveTracking);
+        tvActiveTrackLabel = v.findViewById(R.id.tvActiveTrackLabel);
+        tvActiveTrackStats = v.findViewById(R.id.tvActiveTrackStats);
+        View btnGoToJejak = v.findViewById(R.id.btnGoToJejak);
+        if (btnGoToJejak != null) {
+            btnGoToJejak.setOnClickListener(x -> {
+                if (requireActivity() instanceof MainActivity) {
+                    ((MainActivity) requireActivity()).navigateToTab(R.id.tab_jejak);
+                }
+            });
+        }
 
         setupSearchBar(v);
         setupFilterChips();
@@ -304,6 +318,17 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
         vm.activeCategory().observe(getViewLifecycleOwner(), c -> categoryAdapter.setActive(c));
         vm.categoryCounts().observe(getViewLifecycleOwner(), c -> categoryAdapter.setCounts(c));
         vm.selectedPlace().observe(getViewLifecycleOwner(), this::bindSheet);
+
+        TrackingManager.state().observe(getViewLifecycleOwner(), state -> {
+            if (state != null && state.active) {
+                if (cardActiveTracking != null) cardActiveTracking.setVisibility(View.VISIBLE);
+                String label = TrackingState.labelFor(requireContext(), state.type);
+                if (tvActiveTrackLabel != null) tvActiveTrackLabel.setText("🏃 Sesi " + label + " Aktif");
+                if (tvActiveTrackStats != null) tvActiveTrackStats.setText(Fmt.distance(state.distanceM) + " • " + Fmt.duration(state.durationSec));
+            } else {
+                if (cardActiveTracking != null) cardActiveTracking.setVisibility(View.GONE);
+            }
+        });
     }
 
     /** State yang butuh GoogleMap; didaftarkan setelah peta siap sehingga langsung menggambar ulang state yang ada. */

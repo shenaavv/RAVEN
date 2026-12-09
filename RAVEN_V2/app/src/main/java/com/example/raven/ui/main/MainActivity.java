@@ -58,6 +58,13 @@ public class MainActivity extends AppCompatActivity {
         tx.commit();
     }
 
+    public void navigateToTab(int itemId) {
+        BottomNavigationView nav = findViewById(R.id.bottomNav);
+        if (nav != null) {
+            nav.setSelectedItemId(itemId);
+        }
+    }
+
     /** Dipakai tombol SOS di Peta dan oleh FallDetector. */
     public void openEmergency(String reason) {
         fallDetector.markTriggered();
